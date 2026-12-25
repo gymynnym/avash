@@ -15,9 +15,10 @@
 
 ```toml
 timezone = "Asia/Seoul"
+default_avatar = "default.png"
 
 [generate]
-base = "base.png"
+base = "default.png"
 overlay_dir = "./overlays"
 
 [event]
@@ -35,5 +36,6 @@ enabled = false
 ```
 
 - `timezone`: optional IANA timezone identifier (defaults to `UTC`). Individual calendar events (`holiday`, `weekday`, `date`, `season`) can override it with their own `timezone` field.
+- `default_avatar`: optional fallback avatar image applied by [`avash run`](../cli/run.md) when no event matches (resolved directly or relative to `--avatar-dir`). Also used as a fallback base image by [`avash generate`](../cli/generate.md) when `-b` and `generate.base` are omitted.
 - `generate.base` / `generate.overlay_dir`: optional default paths for [`avash generate`](../cli/generate.md); CLI flags `-b` and `-o` override these values when provided.
 - `event.priority`: ordered list of event names evaluated by the [priority engine](../events/priority.md). Duplicate or unknown names fail validation.

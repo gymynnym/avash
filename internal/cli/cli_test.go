@@ -157,6 +157,75 @@ allowed = ["fri"]
 			t.Fatalf("expected unchanged on second run, stdout=%q uploads=%d", stdout.String(), api.uploaded)
 		}
 	})
+
+	t.Run("falls back to default_avatar when no event matches", func(t *testing.T) {
+		dir := t.TempDir()
+		cfgPath := filepath.Join(dir, "avash.toml")
+		avatarDir := filepath.Join(dir, "avatars")
+		defaultPath := filepath.Join(avatarDir, "default.png")
+		if err := os.MkdirAll(avatarDir, 0o750); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(defaultPath, []byte("default-avatar-bytes"), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(cfgPath, []byte(`
+timezone = "UTC"
+default_avatar = "default.png"
+
+[event]
+priority = ["weekday"]
+
+[event.weekday]
+allowed = ["mon"]
+`), 0o600); err != nil {
+			t.Fatal(err)
+		}
+
+		api := &stubGravatarAPI{}
+		env := map[string]string{
+			EnvGravatarAccessToken: "secret-token",
+			EnvGravatarEmail:       "user@example.com",
+		}
+		friday := time.Date(2026, time.December, 25, 12, 0, 0, 0, time.UTC)
+
+		var stdout bytes.Buffer
+		opts := Options{
+			Stdout:      &stdout,
+			Stderr:      &bytes.Buffer{},
+			Getenv:      func(k string) string { return env[k] },
+			Now:         func() time.Time { return friday },
+			GravatarAPI: api,
+		}
+
+		if err := Execute(context.Background(), []string{"run", "-c", cfgPath, "-d", avatarDir, "--dry-run"}, opts); err != nil {
+			t.Fatalf("dry-run fallback failed: %v", err)
+		}
+		if api.uploaded != 0 || !strings.Contains(stdout.String(), "falling back to default avatar") {
+			t.Fatalf("expected dry-run fallback message, stdout=%q uploads=%d", stdout.String(), api.uploaded)
+		}
+
+		stdout.Reset()
+		if err := Execute(context.Background(), []string{"run", "-c", cfgPath, "-d", avatarDir}, opts); err != nil {
+			t.Fatalf("fallback upload failed: %v", err)
+		}
+		if api.uploaded != 1 || !strings.Contains(stdout.String(), "uploaded and activated default avatar") {
+			t.Fatalf("expected default avatar upload, stdout=%q uploads=%d", stdout.String(), api.uploaded)
+		}
+
+		loaded, err := avatar.Load(defaultPath, "default", "default")
+		if err != nil {
+			t.Fatal(err)
+		}
+		api.avatars = []gravatarapi.Avatar{{ImageID: "uploaded-1", AltText: loaded.Tag, Selected: true}}
+		stdout.Reset()
+		if err := Execute(context.Background(), []string{"run", "-c", cfgPath, "-d", avatarDir}, opts); err != nil {
+			t.Fatalf("second fallback run failed: %v", err)
+		}
+		if api.uploaded != 1 || !strings.Contains(stdout.String(), "already active") {
+			t.Fatalf("expected unchanged default avatar on second run, stdout=%q uploads=%d", stdout.String(), api.uploaded)
+		}
+	})
 }
 
 func TestAuthCommandManualAndCallbackHandler(t *testing.T) {

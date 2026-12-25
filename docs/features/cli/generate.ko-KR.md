@@ -8,7 +8,7 @@
 
 | 플래그 | 기본값 | 설명 |
 | --- | --- | --- |
-| `-b`, `--base` | `avash.toml`의 `generate.base` | 바탕이 되는 기본 아바타 이미지 경로(PNG, JPEG, WebP, AVIF, GIF 지원). 플래그나 설정 중 한 곳에 필수로 지정한다. |
+| `-b`, `--base` | `avash.toml`의 `generate.base` 또는 `default_avatar` | 바탕이 되는 기본 아바타 이미지 경로(PNG, JPEG, WebP, AVIF, GIF 지원). 플래그나 설정 중 한 곳에 필수로 지정한다. |
 | `-c`, `--config-file` | `avash.toml` | [TOML 설정 파일](../config/toml.ko-KR.md) 경로. |
 | `-a`, `--avatar-dir` | `./avatars` | `<event>/<key>.png` 결과 파일을 저장할 출력 디렉토리(`-d` 별칭도 지원). |
 | `-o`, `--overlay-dir` | `generate.overlay_dir` 또는 `./overlays` | 투명 오버레이 이미지 디렉토리(`<overlay-dir>/<event>/<key>.<ext>`). |

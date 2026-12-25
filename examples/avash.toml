@@ -1,7 +1,8 @@
 timezone = "Asia/Seoul"
+default_avatar = "default.png"
 
 [generate]
-base = "base.png"
+base = "default.png"
 overlay_dir = "./overlays"
 
 [event]

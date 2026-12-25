@@ -8,6 +8,8 @@ import (
 	"flag"
 	"fmt"
 	"net/mail"
+	"os"
+	"path/filepath"
 	"strings"
 
 	"github.com/gymynnym/avash/internal/avatar"
@@ -82,7 +84,35 @@ Options:
 		return err
 	}
 	if !matched {
-		_, err = fmt.Fprintln(opts.Stdout, "No matching event found; avatar unchanged.")
+		if cfg.DefaultAvatar == "" {
+			_, err = fmt.Fprintln(opts.Stdout, "No matching event found; avatar unchanged.")
+			return err
+		}
+		defaultPath, err := resolveDefaultAvatarPath(cfg.DefaultAvatar, avatarDir)
+		if err != nil {
+			return err
+		}
+		if dryRun {
+			_, err = fmt.Fprintf(opts.Stdout, "No matching event found; falling back to default avatar (%s); dry run skipped Gravatar update.\n", defaultPath)
+			return err
+		}
+		img, err := avatar.Load(defaultPath, "default", "default")
+		if err != nil {
+			return err
+		}
+		svc := gravatar.NewService(opts.GravatarAPI)
+		result, err := svc.Sync(ctx, accessToken, emailHash, img)
+		if err != nil {
+			return err
+		}
+		switch result.Status {
+		case gravatar.StatusUnchanged:
+			_, err = fmt.Fprintf(opts.Stdout, "No matching event found; default avatar (%s) is already active (image_id=%s), unchanged.\n", defaultPath, result.ImageID)
+		case gravatar.StatusSelected:
+			_, err = fmt.Fprintf(opts.Stdout, "No matching event found; switched to existing default avatar (%s, image_id=%s).\n", defaultPath, result.ImageID)
+		case gravatar.StatusUploaded:
+			_, err = fmt.Fprintf(opts.Stdout, "No matching event found; uploaded and activated default avatar (%s, image_id=%s).\n", defaultPath, result.ImageID)
+		}
 		return err
 	}
 
@@ -143,4 +173,24 @@ func hashEmail(email string) string {
 	normalized := strings.ToLower(strings.TrimSpace(email))
 	sum := sha256.Sum256([]byte(normalized))
 	return hex.EncodeToString(sum[:])
+}
+
+func resolveDefaultAvatarPath(configured, avatarDir string) (string, error) {
+	candidates := []string{configured}
+	if !filepath.IsAbs(configured) && avatarDir != "" {
+		candidates = append(candidates, filepath.Join(avatarDir, configured))
+	}
+	for _, candidate := range candidates {
+		info, err := os.Stat(candidate)
+		if errors.Is(err, os.ErrNotExist) {
+			continue
+		}
+		if err != nil {
+			return "", fmt.Errorf("failed to inspect default_avatar %q: %w", candidate, err)
+		}
+		if info.Mode().IsRegular() {
+			return candidate, nil
+		}
+	}
+	return "", fmt.Errorf("default_avatar %q not found", configured)
 }

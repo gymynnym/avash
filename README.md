@@ -40,6 +40,7 @@ avash auth
 
 ```toml
 timezone = "Asia/Seoul"
+default_avatar = "default.png"
 
 [event]
 priority = ["weather", "holiday"]
@@ -86,7 +87,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-      - uses: gymynnym/avash@v0.1.0
+      - uses: gymynnym/avash@v0.1.1
         with:
           access-token: ${{ secrets.GRAVATAR_ACCESS_TOKEN }}
           email: ${{ secrets.GRAVATAR_EMAIL }}

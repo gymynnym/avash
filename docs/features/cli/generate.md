@@ -8,7 +8,7 @@
 
 | Flag | Default | Description |
 | --- | --- | --- |
-| `-b`, `--base` | `generate.base` in `avash.toml` | Path to the base avatar image (PNG, JPEG, WebP, AVIF, or GIF). Required via flag or config. |
+| `-b`, `--base` | `generate.base` or `default_avatar` in `avash.toml` | Path to the base avatar image (PNG, JPEG, WebP, AVIF, or GIF). Required via flag or config. |
 | `-c`, `--config-file` | `avash.toml` | Path to the [TOML configuration file](../config/toml.md). |
 | `-a`, `--avatar-dir` | `./avatars` | Output directory where `<event>/<key>.png` files are written (`-d` is also accepted as an alias). |
 | `-o`, `--overlay-dir` | `generate.overlay_dir` or `./overlays` | Directory of transparent overlay images (`<overlay-dir>/<event>/<key>.<ext>`). |

@@ -8,6 +8,7 @@ import (
 func TestParseValidConfigAndImplicitEnabledFlags(t *testing.T) {
 	input := `
 timezone = "Asia/Seoul"
+default_avatar = "default.png"
 
 [generate]
 base = "base.png"
@@ -38,6 +39,9 @@ allowed = ["spring", "winter"]
 		t.Fatalf("expected valid config, got error: %v", err)
 	}
 
+	if cfg.DefaultAvatar != "default.png" {
+		t.Errorf("expected default_avatar default.png, got %q", cfg.DefaultAvatar)
+	}
 	if cfg.Generate.Base != "base.png" || cfg.Generate.OverlayDir != "./overlays" {
 		t.Errorf("unexpected generate config: %+v", cfg.Generate)
 	}

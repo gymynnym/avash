@@ -24,7 +24,7 @@
 1. Validates `GRAVATAR_ACCESS_TOKEN` and `GRAVATAR_EMAIL`, computes the SHA-256 email hash internally, and exits with an actionable error message if either is missing or malformed.
 2. Loads and validates the TOML configuration file.
 3. Fetches external API data concurrently in goroutines for enabled events in `event.priority` (such as [`weather`](../events/weather.md) and [`holiday`](../events/holiday.md)).
-4. Evaluates enabled events in `event.priority` order until one matches and resolves to a local avatar file.
+4. Evaluates enabled events in `event.priority` order until one matches and resolves to a local avatar file. If no event matches and `default_avatar` is set in [avash.toml](../config/toml.md), falls back to that default image (otherwise exits without changing Gravatar).
 5. Calls `GET /v3/me/avatars?selected_email_hash=<EMAIL_HASH>` to prevent duplicate updates:
    - If an avatar tagged with `avash:<event>/<key>:<sha256-prefix>` is already `selected`, skips modification and logs `unchanged`.
    - If the tagged avatar exists on Gravatar but is inactive, activates it with `POST /v3/me/avatars/{imageId}/email`.

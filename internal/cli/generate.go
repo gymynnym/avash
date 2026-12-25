@@ -19,7 +19,7 @@ func generateCommand(args []string, opts Options) error {
 		_, _ = fmt.Fprintf(opts.Stderr, `Usage: avash generate [options]
 
 Options:
-  -b, --base <path>          Path to the base avatar image (default: generate.base in avash.toml)
+  -b, --base <path>          Path to the base avatar image (default: generate.base or default_avatar in avash.toml)
   -c, --config-file <path>   Path to the TOML configuration file (default %q)
   -a, --avatar-dir <dir>     Path to the output avatar directory (default %q)
   -o, --overlay-dir <dir>    Path to the transparent overlay directory (default %q)
@@ -69,7 +69,10 @@ Options:
 		basePath = cfg.Generate.Base
 	}
 	if basePath == "" {
-		return errors.New("missing base avatar path: specify -b/--base or set generate.base in avash.toml")
+		basePath = cfg.DefaultAvatar
+	}
+	if basePath == "" {
+		return errors.New("missing base avatar path: specify -b/--base or set generate.base or default_avatar in avash.toml")
 	}
 
 	overlayDir = strings.TrimSpace(overlayDir)

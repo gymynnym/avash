@@ -31,9 +31,10 @@ var (
 )
 
 type Config struct {
-	Timezone string         `toml:"timezone"`
-	Generate GenerateConfig `toml:"generate"`
-	Event    EventConfig    `toml:"event"`
+	Timezone      string         `toml:"timezone"`
+	DefaultAvatar string         `toml:"default_avatar"`
+	Generate      GenerateConfig `toml:"generate"`
+	Event         EventConfig    `toml:"event"`
 }
 
 type GenerateConfig struct {
@@ -138,6 +139,7 @@ func Parse(data []byte) (*Config, error) {
 
 func (c *Config) normalize() {
 	c.Timezone = strings.TrimSpace(c.Timezone)
+	c.DefaultAvatar = strings.TrimSpace(c.DefaultAvatar)
 	c.Generate.Base = strings.TrimSpace(c.Generate.Base)
 	c.Generate.OverlayDir = strings.TrimSpace(c.Generate.OverlayDir)
 	for i, name := range c.Event.Priority {
