@@ -12,6 +12,12 @@
 - [코드 기여](#코드-기여)
 - [라이선스](#라이선스)
 
+| holiday(christmas) | weather(rain) | weather(snow) | weather(cloudy) |
+| :---: | :---: | :---: | :---: |
+| <img src="screenshots/example-christmas.png" width="180" alt="holiday(christmas)"> | <img src="screenshots/example-rain.png" width="180" alt="weather(rain)"> | <img src="screenshots/example-snow.png" width="180" alt="weather(snow)"> | <img src="screenshots/example-cloudy.png" width="180" alt="weather(cloudy)"> |
+
+실제 실행 중인 모습은 [gymynnym/gymynnym](https://github.com/gymynnym/gymynnym/actions/workflows/update-avatar.yml)에서 확인할 수 있습니다.
+
 ## 개요
 
 `avash`(`(ava)tar + (sh)ifter`)는 설정한 이벤트에 따라 Gravatar 아바타를 자동으로 전환하는 Go CLI 프로그램 및 GitHub Action입니다.

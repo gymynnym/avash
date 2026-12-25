@@ -12,6 +12,12 @@
 - [Contributing](#contributing)
 - [License](#license)
 
+| holiday(christmas) | weather(rain) | weather(snow) | weather(cloudy) |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/screenshots/example-christmas.png" width="180" alt="holiday(christmas)"> | <img src="docs/screenshots/example-rain.png" width="180" alt="weather(rain)"> | <img src="docs/screenshots/example-snow.png" width="180" alt="weather(snow)"> | <img src="docs/screenshots/example-cloudy.png" width="180" alt="weather(cloudy)"> |
+
+See it running live in [gymynnym/gymynnym](https://github.com/gymynnym/gymynnym/actions/workflows/update-avatar.yml).
+
 ## Overview
 
 `avash` (`(ava)tar + (sh)ifter`) is a Go CLI program and GitHub Action that updates your Gravatar avatar automatically based on configured events.
