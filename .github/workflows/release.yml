@@ -1,0 +1,65 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build and publish release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          task: release
+      - name: Build release archives
+        env:
+          VERSION: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          mkdir -p target/release
+          targets=(
+            "linux amd64"
+            "linux arm64"
+            "darwin amd64"
+            "darwin arm64"
+            "windows amd64"
+            "windows arm64"
+          )
+          for target in "${targets[@]}"; do
+            read -r goos goarch <<< "$target"
+            ext=""
+            if [ "$goos" = "windows" ]; then
+              ext=".exe"
+            fi
+            bin="target/release/avash${ext}"
+            GOOS="$goos" GOARCH="$goarch" CGO_ENABLED=0 mise exec -- go build \
+              -trimpath \
+              -ldflags "-s -w -X main.version=${VERSION}" \
+              -o "$bin" ./cmd/avash
+            archive="target/release/avash_${VERSION}_${goos}_${goarch}"
+            if [ "$goos" = "windows" ]; then
+              zip -j "${archive}.zip" "$bin" LICENSE
+            else
+              cp LICENSE target/release/LICENSE
+              tar -C target/release -czf "${archive}.tar.gz" "avash" "LICENSE"
+              rm -f target/release/LICENSE
+            fi
+            rm -f "$bin"
+          done
+          (cd target/release && sha256sum avash_* > checksums.txt)
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release create "$TAG" target/release/avash_* target/release/checksums.txt \
+            --title "$TAG" \
+            --generate-notes

@@ -1,0 +1,103 @@
+[tools]
+gitleaks = "8.30.1"
+go = "1.27.5"
+"go:golang.org/x/vuln/cmd/govulncheck" = "1.11.0"
+golangci-lint = "2.16.0"
+lefthook = "2.3.2"
+
+[tasks.build]
+run = "go build -o target/avash ./cmd/avash"
+
+[tasks."go:format:write"]
+run = "gofmt -s -w ."
+
+[tasks."go:format:check"]
+run = """
+unformatted=$(gofmt -s -l .)
+if [ -n "$unformatted" ]; then
+  printf '%s\n' "$unformatted"
+  exit 1
+fi
+"""
+
+[tasks."scripts:hooks:format:write"]
+dir = "scripts/hooks"
+run = "gofmt -s -w ."
+
+[tasks."scripts:hooks:format:check"]
+dir = "scripts/hooks"
+run = """
+unformatted=$(gofmt -s -l .)
+if [ -n "$unformatted" ]; then
+  printf '%s\n' "$unformatted"
+  exit 1
+fi
+"""
+
+[tasks."go:lint"]
+run = "golangci-lint run --allow-parallel-runners ./..."
+
+[tasks."scripts:hooks:lint"]
+dir = "scripts/hooks"
+run = "golangci-lint run --allow-parallel-runners --config ../../.golangci.yml ./..."
+
+[tasks."docs:markdown-hyperlinks:lint"]
+run = "go -C scripts/hooks run . markdown-hyperlinks"
+
+[tasks."docs:markdown-index:lint"]
+run = "go -C scripts/hooks run . markdown-index"
+
+[tasks."repo:cjk:lint"]
+run = "go -C scripts/hooks run . cjk"
+
+[tasks."repo:branch-name:lint"]
+run = "go -C scripts/hooks run . branch-name"
+
+[tasks."repo:gitleaks:lint"]
+run = "gitleaks git --staged --config .gitleaks.toml --redact --no-banner"
+
+[tasks."go:test"]
+run = "go test -race ./..."
+
+[tasks."scripts:hooks:test"]
+run = "go -C scripts/hooks test -race ./..."
+
+[tasks."go:audit"]
+run = "govulncheck ./..."
+
+[tasks."scripts:hooks:audit"]
+dir = "scripts/hooks"
+run = "govulncheck ./..."
+
+[tasks."format:write"]
+depends = [
+  "go:format:write",
+  "scripts:hooks:format:write",
+]
+
+[tasks."format:check"]
+depends = [
+  "go:format:check",
+  "scripts:hooks:format:check",
+]
+
+[tasks.lint]
+depends = [
+  "go:lint",
+  "scripts:hooks:lint",
+  "docs:markdown-hyperlinks:lint",
+  "docs:markdown-index:lint",
+  "repo:cjk:lint",
+]
+
+[tasks.test]
+depends = [
+  "go:test",
+  "scripts:hooks:test",
+]
+
+[tasks.audit]
+depends = [
+  "go:audit",
+  "scripts:hooks:audit",
+]

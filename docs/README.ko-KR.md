@@ -1,0 +1,126 @@
+# avash
+
+[🇺🇸 English](../README.md) / [🇰🇷 한국어](README.ko-KR.md)
+
+## 목차
+
+- [개요](#개요)
+- [빠른 시작](#빠른-시작)
+- [GitHub Action](#github-action)
+- [이벤트](#이벤트)
+- [빌드 및 실행](#빌드-및-실행)
+- [코드 기여](#코드-기여)
+- [라이선스](#라이선스)
+
+## 개요
+
+`avash`(`(ava)tar + (sh)ifter`)는 설정한 이벤트에 따라 Gravatar 아바타를 자동으로 전환하는 Go CLI 프로그램 및 GitHub Action입니다.
+
+- [**단일 TOML 설정**](features/config/toml.ko-KR.md): 하나의 파일에서 이벤트 활성화, 우선순위, 허용 조건을 관리합니다.
+- [**동시 정보 수집**](features/events/priority.ko-KR.md): 우선순위 평가 전에 날씨와 공휴일 같은 외부 데이터를 고루틴으로 동시에 불러옵니다.
+- [**중복 변경 방지**](features/cli/run.ko-KR.md): `GET /v3/me/avatars?selected_email_hash=<EMAIL_HASH>` 응답을 확인해 동일한 아바타가 이미 적용되어 있으면 건너뛰고, 기존 업로드 이미지를 재사용합니다.
+- [**아바타 자동 생성**](features/cli/generate.ko-KR.md): 기본 아바타 이미지 위에 `--overlay-dir`의 투명 오버레이 이미지를 합성해 현재 설정에 필요한 `./avatars` 이미지를 일괄 생성합니다.
+
+## 빠른 시작
+
+1. [Gravatar 개발자 대시보드](https://gravatar.com/developers/new-application)에서 애플리케이션을 생성한 뒤, 생성된 앱의 설정 화면에서 Redirect URL에 `http://127.0.0.1:8787/callback`을 등록하고 Client ID와 Client Secret을 확인해 [`avash auth`](features/cli/auth.ko-KR.md)로 1회성 액세스 토큰을 발급받습니다.
+
+![Gravatar 새 애플리케이션 생성 화면](screenshots/gravatar-create-application.png)
+
+![Gravatar 애플리케이션 설정의 Redirect URLs 입력 화면](screenshots/gravatar-redirect-url.png)
+
+```sh
+GRAVATAR_CLIENT_ID=... \
+GRAVATAR_CLIENT_SECRET=... \
+GRAVATAR_REDIRECT_URI=http://127.0.0.1:8787/callback \
+avash auth
+```
+
+2. `avash.toml`([예시 파일](../examples/avash.toml))을 작성하고 [`./avatars`](features/config/avatars.ko-KR.md) 디렉토리에 아바타 이미지를 배치합니다.
+
+```toml
+timezone = "Asia/Seoul"
+
+[event]
+priority = ["weather", "holiday"]
+
+[event.weather]
+allowed = ["rain", "snow"]
+lat = 37.5665
+lon = 126.9780
+
+[event.holiday]
+country = "US"
+allowed = ["christmas"]
+enabled = false
+```
+
+3. (선택) [`avash generate`](features/cli/generate.ko-KR.md)로 기본 아바타 위에 투명 오버레이를 합성해 아바타 이미지를 자동 생성합니다.
+
+```sh
+avash generate -b base.png -c avash.toml -a ./avatars -o ./overlays
+```
+
+4. [`avash run`](features/cli/run.ko-KR.md)을 실행합니다.
+
+```sh
+GRAVATAR_ACCESS_TOKEN=... \
+GRAVATAR_EMAIL=you@example.com \
+avash run -c avash.toml -d ./avatars
+```
+
+## GitHub Action
+
+[GitHub Action](features/action/github-action.ko-KR.md)으로 아바타 업데이트를 예약 실행합니다.
+
+```yml
+name: avash run
+on:
+  schedule:
+    - cron: '0 0 * * *'
+      timezone: Asia/Seoul
+  workflow_dispatch:
+
+jobs:
+  shift:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: gymynnym/avash@v0.1.0
+        with:
+          access-token: ${{ secrets.GRAVATAR_ACCESS_TOKEN }}
+          email: ${{ secrets.GRAVATAR_EMAIL }}
+          config: avash.toml
+          avatar-dir: ./avatars
+```
+
+## 이벤트
+
+| 이벤트 | 설명 |
+| --- | --- |
+| [`weather`](features/events/weather.ko-KR.md) | Open-Meteo 현재 날씨(`clear`, `cloudy`, `rain`, `snow`)를 매칭합니다. |
+| [`holiday`](features/events/holiday.ko-KR.md) | Nager.Date 공휴일(`christmas`, `thanksgiving` 등)을 매칭합니다. |
+| [`weekday`](features/events/calendar.ko-KR.md#요일-weekday) | 현재 요일(`sun`부터 `sat`)을 매칭합니다. |
+| [`date`](features/events/calendar.ko-KR.md#특정-날짜-date) | 설정한 시간대 기준으로 특정 날짜(`YYYY-MM-DD`)나 매년 반복 날짜(`MM-DD`)를 매칭합니다. |
+| [`season`](features/events/calendar.ko-KR.md#계절-season) | 현재 계절을 계속 유지(`always`)하거나 계절 시작일(`change`: 3/1, 6/1, 9/1, 12/1)에만 매칭합니다. |
+| [`random`](features/events/random.ko-KR.md) | 허용 목록 또는 `random/` 디렉토리에서 무작위로 아바타를 선택합니다. |
+
+## 빌드 및 실행
+
+[mise](https://mise.jdx.dev/getting-started.html)를 설치한 뒤 저장소 루트에서 바이너리를 빌드합니다.
+
+```sh
+mise trust
+mise install
+mise run build
+```
+
+`./target/avash run -c avash.toml -d ./avatars`로 실행합니다. 패키지 구조와 기능 문서 목록은 [아키텍처](ARCHITECTURE.ko-KR.md)를 참고하세요.
+
+## 코드 기여
+
+개발 환경 구성, 검증 명령, PR 절차는 [코드 기여 가이드](CONTRIBUTING.ko-KR.md)를 참고하세요.
+
+## 라이선스
+
+[Apache License 2.0](../LICENSE)에 따라 배포됩니다.

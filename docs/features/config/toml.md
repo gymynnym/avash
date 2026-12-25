@@ -1,0 +1,39 @@
+# TOML Configuration
+
+[🇺🇸 English](toml.md) / [🇰🇷 &#xD55C;&#xAD6D;&#xC5B4;](toml.ko-KR.md)
+
+`avash` reads all event rules from a single TOML file (default: `avash.toml`, sample in [examples/avash.toml](../../../examples/avash.toml)).
+
+## Activation Rules
+
+- Declaring an `[event.<name>]` table sets `enabled` to `true` by default.
+- Omitting an `[event.<name>]` table leaves that event disabled (`false`).
+- Setting `enabled = false` explicitly disables a declared event table without deleting its settings.
+- Unknown TOML keys fail validation so typos are caught before API calls run.
+
+## Top-Level and Event Schema
+
+```toml
+timezone = "Asia/Seoul"
+
+[generate]
+base = "base.png"
+overlay_dir = "./overlays"
+
+[event]
+priority = ["weather", "holiday", "date", "weekday", "season", "random"]
+
+[event.weather]
+lat = 37.5665
+lon = 126.9780
+allowed = ["rain", "snow"]
+
+[event.holiday]
+country = "US"
+allowed = ["christmas", "thanksgiving"]
+enabled = false
+```
+
+- `timezone`: optional IANA timezone identifier (defaults to `UTC`). Individual calendar events (`holiday`, `weekday`, `date`, `season`) can override it with their own `timezone` field.
+- `generate.base` / `generate.overlay_dir`: optional default paths for [`avash generate`](../cli/generate.md); CLI flags `-b` and `-o` override these values when provided.
+- `event.priority`: ordered list of event names evaluated by the [priority engine](../events/priority.md). Duplicate or unknown names fail validation.

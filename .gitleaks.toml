@@ -1,0 +1,4 @@
+title = "avash secret scanning"
+
+[extend]
+useDefault = true

@@ -1,0 +1,33 @@
+timezone = "Asia/Seoul"
+
+[generate]
+base = "base.png"
+overlay_dir = "./overlays"
+
+[event]
+priority = ["date", "holiday", "weather", "season", "weekday", "random"]
+
+[event.date]
+allowed = ["2026-12-25", "01-01"]
+
+[event.holiday]
+country = "US"
+allowed = ["christmas", "thanksgiving"]
+enabled = false
+
+[event.weather]
+lat = 37.5665
+lon = 126.9780
+allowed = ["rain", "snow"]
+
+[event.season]
+mode = "always"
+allowed = ["spring", "summer", "autumn", "winter"]
+enabled = false
+
+[event.weekday]
+allowed = ["mon", "fri"]
+enabled = false
+
+[event.random]
+enabled = false

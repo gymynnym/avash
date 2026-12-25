@@ -1,0 +1,228 @@
+package config
+
+import (
+	"strings"
+	"testing"
+)
+
+func TestParseValidConfigAndImplicitEnabledFlags(t *testing.T) {
+	input := `
+timezone = "Asia/Seoul"
+
+[generate]
+base = "base.png"
+overlay_dir = "./overlays"
+
+[event]
+priority = ["weather", "holiday", "date", "weekday", "season", "random"]
+
+[event.weather]
+lat = 37.5665
+lon = 126.9780
+allowed = ["Rain", "SNOW"]
+
+[event.holiday]
+country = "us"
+allowed = ["Christmas"]
+enabled = false
+
+[event.date]
+allowed = ["2026-12-25", "02-29"]
+
+[event.season]
+mode = "change"
+allowed = ["spring", "winter"]
+`
+	cfg, err := Parse([]byte(input))
+	if err != nil {
+		t.Fatalf("expected valid config, got error: %v", err)
+	}
+
+	if cfg.Generate.Base != "base.png" || cfg.Generate.OverlayDir != "./overlays" {
+		t.Errorf("unexpected generate config: %+v", cfg.Generate)
+	}
+	if !cfg.IsEventEnabled(EventWeather) {
+		t.Error("expected weather event to default to enabled when declared")
+	}
+	if cfg.IsEventEnabled(EventHoliday) {
+		t.Error("expected holiday event to be disabled when enabled = false")
+	}
+	if cfg.IsEventEnabled(EventWeekday) {
+		t.Error("expected undeclared weekday event to be disabled")
+	}
+	if !cfg.IsEventEnabled(EventDate) {
+		t.Error("expected date event to default to enabled when declared")
+	}
+	if !cfg.IsEventEnabled(EventSeason) {
+		t.Error("expected season event to default to enabled when declared")
+	}
+	if cfg.IsEventEnabled(EventRandom) {
+		t.Error("expected undeclared random event to be disabled")
+	}
+
+	if cfg.Event.Holiday.Country != "US" {
+		t.Errorf("expected normalized country US, got %q", cfg.Event.Holiday.Country)
+	}
+	if cfg.Event.Weather.Allowed[0] != "rain" || cfg.Event.Weather.Allowed[1] != "snow" {
+		t.Errorf("expected lowercased weather allowed values, got %v", cfg.Event.Weather.Allowed)
+	}
+	loc, err := cfg.LocationFor("")
+	if err != nil || loc.String() != "Asia/Seoul" {
+		t.Fatalf("expected Asia/Seoul location, got %v, %v", loc, err)
+	}
+}
+
+func TestParseValidationErrors(t *testing.T) {
+	cases := []struct {
+		name    string
+		toml    string
+		wantSub string
+	}{
+		{
+			name: "unknown top-level key",
+			toml: `
+foo = "bar"
+[event]
+priority = []
+`,
+			wantSub: "unknown configuration keys: foo",
+		},
+		{
+			name: "unknown event in priority",
+			toml: `
+[event]
+priority = ["mood"]
+`,
+			wantSub: `unknown event "mood"`,
+		},
+		{
+			name: "duplicate event in priority",
+			toml: `
+[event]
+priority = ["weekday", "weekday"]
+[event.weekday]
+`,
+			wantSub: `duplicate event "weekday"`,
+		},
+		{
+			name: "empty priority with enabled event",
+			toml: `
+[event.weekday]
+`,
+			wantSub: "event.priority must list at least one event",
+		},
+		{
+			name: "weather missing coordinates",
+			toml: `
+[event]
+priority = ["weather"]
+[event.weather]
+allowed = ["rain"]
+`,
+			wantSub: "event.weather.lat is required",
+		},
+		{
+			name: "weather invalid latitude",
+			toml: `
+[event]
+priority = ["weather"]
+[event.weather]
+lat = 95.0
+lon = 127.0
+`,
+			wantSub: "event.weather.lat must be between -90 and 90",
+		},
+		{
+			name: "weather invalid condition",
+			toml: `
+[event]
+priority = ["weather"]
+[event.weather]
+lat = 0.0
+lon = 0.0
+allowed = ["tornado"]
+`,
+			wantSub: `unsupported value "tornado"`,
+		},
+		{
+			name: "holiday invalid country",
+			toml: `
+[event]
+priority = ["holiday"]
+[event.holiday]
+country = "USA"
+`,
+			wantSub: "2-letter ISO country code",
+		},
+		{
+			name: "weekday invalid day",
+			toml: `
+[event]
+priority = ["weekday"]
+[event.weekday]
+allowed = ["monday"]
+`,
+			wantSub: `unsupported value "monday"`,
+		},
+		{
+			name: "date missing allowed",
+			toml: `
+[event]
+priority = ["date"]
+[event.date]
+`,
+			wantSub: "event.date.allowed must contain at least one date",
+		},
+		{
+			name: "date invalid format",
+			toml: `
+[event]
+priority = ["date"]
+[event.date]
+allowed = ["2026-02-30"]
+`,
+			wantSub: `invalid date "2026-02-30"`,
+		},
+		{
+			name: "season invalid mode",
+			toml: `
+[event]
+priority = ["season"]
+[event.season]
+mode = "monthly"
+`,
+			wantSub: `event.season.mode must be "always" or "change"`,
+		},
+		{
+			name: "invalid timezone",
+			toml: `
+timezone = "Mars/Olympus"
+[event]
+priority = []
+`,
+			wantSub: `timezone "Mars/Olympus" is invalid`,
+		},
+		{
+			name: "random path traversal key",
+			toml: `
+[event]
+priority = ["random"]
+[event.random]
+allowed = ["../secret"]
+`,
+			wantSub: `invalid key "../secret"`,
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			_, err := Parse([]byte(tc.toml))
+			if err == nil {
+				t.Fatalf("expected error containing %q, got nil", tc.wantSub)
+			}
+			if !strings.Contains(err.Error(), tc.wantSub) {
+				t.Fatalf("expected error containing %q, got:\n%v", tc.wantSub, err)
+			}
+		})
+	}
+}
