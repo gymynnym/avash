@@ -1,5 +1,8 @@
 name: avash
 description: Shift your Gravatar avatar automatically based on configured events
+branding:
+  icon: user
+  color: white
 inputs:
   access-token:
     description: Gravatar OAuth2 access token
