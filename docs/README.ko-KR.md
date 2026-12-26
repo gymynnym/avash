@@ -5,6 +5,7 @@
 ## 목차
 
 - [개요](#개요)
+- [설치](#설치)
 - [빠른 시작](#빠른-시작)
 - [GitHub Action](#github-action)
 - [이벤트](#이벤트)
@@ -27,6 +28,16 @@
 - [**다중 provider 동기화**](features/providers/_index.ko-KR.md): 선택한 대상 provider를 병렬로 업데이트하며 provider별 중복 업로드를 방지합니다.
 - [**아바타 자동 생성**](features/cli/generate.ko-KR.md): 기본 아바타 이미지 위에 `--overlay-dir`의 투명 오버레이 이미지를 합성해 현재 설정에 필요한 `./avatars` 이미지를 일괄 생성합니다.
 - [**단일 명령 직접 적용**](features/cli/set.ko-KR.md): 이벤트 설정 없이 지정한 이미지 한 장을 선택한 대상에 즉시 반영합니다(`avash set new-avatar.png -t gravatar,bluesky`).
+
+## 설치
+
+```sh
+# homebrew
+brew install gymynnym/tap/avash
+# scoop
+scoop bucket add gymynnym https://github.com/gymynnym/scoop-bucket
+scoop install gymynnym/avash
+```
 
 ## 빠른 시작
 

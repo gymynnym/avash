@@ -5,6 +5,7 @@
 ## Contents
 
 - [Overview](#overview)
+- [Installation](#installation)
 - [Quick start](#quick-start)
 - [GitHub Action](#github-action)
 - [Events](#events)
@@ -27,6 +28,16 @@ See it running live in [gymynnym/gymynnym](https://github.com/gymynnym/gymynnym/
 - [**Multi-provider synchronization**](docs/features/providers/_index.md): updates configured targets concurrently with per-provider duplicate-upload prevention.
 - [**Avatar generation**](docs/features/cli/generate.md): composites transparent overlay images from `--overlay-dir` onto a base avatar image to populate `./avatars` for your active config.
 - [**Direct one-command update**](docs/features/cli/set.md): push a single image directly to selected targets (`avash set new-avatar.png -t gravatar,bluesky`) without configuring events.
+
+## Installation
+
+```sh
+# homebrew
+brew install gymynnym/tap/avash
+# scoop
+scoop bucket add gymynnym https://github.com/gymynnym/scoop-bucket
+scoop install gymynnym/avash
+```
 
 ## Quick start
 
