@@ -26,6 +26,7 @@
 - [**동시 정보 수집**](features/events/priority.ko-KR.md): 우선순위 평가 전에 날씨와 공휴일 같은 외부 데이터를 고루틴으로 동시에 불러옵니다.
 - [**중복 변경 방지**](features/cli/run.ko-KR.md): `GET /v3/me/avatars?selected_email_hash=<EMAIL_HASH>` 응답을 확인해 동일한 아바타가 이미 적용되어 있으면 건너뛰고, 기존 업로드 이미지를 재사용합니다.
 - [**아바타 자동 생성**](features/cli/generate.ko-KR.md): 기본 아바타 이미지 위에 `--overlay-dir`의 투명 오버레이 이미지를 합성해 현재 설정에 필요한 `./avatars` 이미지를 일괄 생성합니다.
+- [**단일 명령 직접 적용**](features/cli/set.ko-KR.md): 이벤트 설정 없이 지정한 이미지 한 장을 선택한 대상에 즉시 반영합니다(`avash set new-avatar.png -t gravatar`).
 
 ## 빠른 시작
 
@@ -68,12 +69,17 @@ enabled = false
 avash generate -b base.png -c avash.toml -a ./avatars -o ./overlays
 ```
 
-4. [`avash run`](features/cli/run.ko-KR.md)을 실행합니다.
+4. [`avash run`](features/cli/run.ko-KR.md)을 실행합니다(또는 [`avash set`](features/cli/set.ko-KR.md)으로 특정 이미지를 즉시 적용합니다).
 
 ```sh
 GRAVATAR_ACCESS_TOKEN=... \
 GRAVATAR_EMAIL=you@example.com \
 avash run -c avash.toml -d ./avatars
+
+# 이벤트 없이 이미지 한 장을 바로 적용
+GRAVATAR_ACCESS_TOKEN=... \
+GRAVATAR_EMAIL=you@example.com \
+avash set new-avatar.png -t gravatar
 ```
 
 ## GitHub Action

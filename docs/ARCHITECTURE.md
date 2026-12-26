@@ -12,7 +12,7 @@
   - `api/holiday/`: Nager.Date public holiday API client
   - `api/openmeteo/`: Open-Meteo current weather API client
   - `avatar/`: Avatar image file resolution and SHA-256 fingerprint tagging
-  - `cli/`: Subcommand parsing (`run`, `generate`, `auth`), environment validation, and execution flow
+  - `cli/`: Subcommand parsing (`run`, `set`, `generate`, `auth`), target resolution, and execution flow
   - `config/`: Single TOML loader, normalization, and schema validation
   - `event/`: Concurrent event fetcher, priority engine, and event implementations
   - `generate/`: Transparent overlay resolution, Catmull-Rom scaling, and alpha compositing
@@ -32,7 +32,7 @@ Each documentation folder's `_index.md` serves strictly as an entry index, conta
 
 | Feature | Description |
 | --- | --- |
-| [CLI](features/cli/_index.md) | Runs event-driven avatar updates (`run`), transparent overlay compositing (`generate`), and one-time OAuth2 token issuance (`auth`). |
+| [CLI](features/cli/_index.md) | Runs event-driven updates (`run`), direct image updates (`set`), transparent overlay compositing (`generate`), and one-time OAuth2 token issuance (`auth`). |
 | [Configuration](features/config/_index.md) | Defines the `avash.toml` schema and avatar image directory conventions. |
 | [Events](features/events/_index.md) | Evaluates weather, holiday, weekday, date, season, and random events in priority order. |
 | [GitHub Action](features/action/_index.md) | Automates scheduled avatar shifts in GitHub Actions workflows. |

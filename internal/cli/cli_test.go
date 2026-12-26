@@ -440,5 +440,103 @@ allowed = ["12-25"]
 		if !strings.Contains(gotRun, "-t, --target <list>") || strings.Count(gotRun, "--target") != 1 {
 			t.Fatalf("expected single-line -t, --target in run help:\n%s", gotRun)
 		}
+
+		var setHelp bytes.Buffer
+		if err := Execute(context.Background(), []string{"set", "--help"}, Options{
+			Stdout: &bytes.Buffer{},
+			Stderr: &setHelp,
+		}); err != nil {
+			t.Fatalf("set --help failed: %v", err)
+		}
+		gotSet := setHelp.String()
+		if !strings.Contains(gotSet, "-t, --target <list>") || strings.Count(gotSet, "--target") != 1 {
+			t.Fatalf("expected single-line -t, --target in set help:\n%s", gotSet)
+		}
+	})
+}
+
+func TestSetCommand(t *testing.T) {
+	dir := t.TempDir()
+	imgPath := filepath.Join(dir, "festive-hat.png")
+	if err := os.WriteFile(imgPath, []byte("festive-avatar-bytes"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	env := map[string]string{
+		EnvGravatarAccessToken: "secret-token",
+		EnvGravatarEmail:       "user@example.com",
+	}
+
+	t.Run("uploads without config file, supports flags after image path, and deduplicates", func(t *testing.T) {
+		api := &stubGravatarAPI{}
+		var stdout bytes.Buffer
+		opts := Options{
+			Stdout:      &stdout,
+			Stderr:      &bytes.Buffer{},
+			Getenv:      func(k string) string { return env[k] },
+			GravatarAPI: api,
+		}
+
+		if err := Execute(context.Background(), []string{"set", imgPath, "-t", "gravatar", "--dry-run"}, opts); err != nil {
+			t.Fatalf("set dry-run failed: %v", err)
+		}
+		if api.uploaded != 0 || !strings.Contains(stdout.String(), "targets=[gravatar]") {
+			t.Fatalf("unexpected dry-run output=%q uploads=%d", stdout.String(), api.uploaded)
+		}
+
+		stdout.Reset()
+		if err := Execute(context.Background(), []string{"set", imgPath}, opts); err != nil {
+			t.Fatalf("set upload failed: %v", err)
+		}
+		if api.uploaded != 1 || !strings.Contains(stdout.String(), "uploaded and activated") {
+			t.Fatalf("expected upload, output=%q uploads=%d", stdout.String(), api.uploaded)
+		}
+
+		loaded, err := avatar.Load(imgPath, "set", "festive-hat")
+		if err != nil {
+			t.Fatal(err)
+		}
+		api.avatars = []gravatarapi.Avatar{{ImageID: "uploaded-1", AltText: loaded.Tag, Selected: true}}
+		stdout.Reset()
+		if err := Execute(context.Background(), []string{"set", "-t", "gravatar", imgPath}, opts); err != nil {
+			t.Fatalf("second set failed: %v", err)
+		}
+		if api.uploaded != 1 || !strings.Contains(stdout.String(), "already active") {
+			t.Fatalf("expected unchanged on second set, output=%q uploads=%d", stdout.String(), api.uploaded)
+		}
+	})
+
+	t.Run("respects empty targets in config and errors on missing explicit config or image", func(t *testing.T) {
+		cfgPath := filepath.Join(dir, "empty.toml")
+		if err := os.WriteFile(cfgPath, []byte("targets = []\n[event]\npriority = []\n"), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		var stdout bytes.Buffer
+		if err := Execute(context.Background(), []string{"set", "-c", cfgPath, imgPath}, Options{
+			Stdout: &stdout,
+			Stderr: &bytes.Buffer{},
+			Getenv: func(string) string { return "" },
+		}); err != nil {
+			t.Fatalf("expected empty targets to skip cleanly, got %v", err)
+		}
+		if !strings.Contains(stdout.String(), "No targets configured") {
+			t.Fatalf("unexpected output: %q", stdout.String())
+		}
+
+		if err := Execute(context.Background(), []string{"set", "-c", filepath.Join(dir, "missing.toml"), imgPath}, Options{
+			Stdout: &bytes.Buffer{},
+			Stderr: &bytes.Buffer{},
+			Getenv: func(k string) string { return env[k] },
+		}); err == nil {
+			t.Fatal("expected error for missing explicit config file")
+		}
+
+		if err := Execute(context.Background(), []string{"set"}, Options{
+			Stdout: &bytes.Buffer{},
+			Stderr: &bytes.Buffer{},
+			Getenv: func(k string) string { return env[k] },
+		}); err == nil || !strings.Contains(err.Error(), "missing required avatar image path") {
+			t.Fatalf("expected missing image path error, got %v", err)
+		}
 	})
 }

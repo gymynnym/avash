@@ -60,6 +60,8 @@ func Execute(ctx context.Context, args []string, opts Options) error {
 	switch args[0] {
 	case "run":
 		return runCommand(ctx, args[1:], opts)
+	case "set":
+		return setCommand(ctx, args[1:], opts)
 	case "generate":
 		return generateCommand(args[1:], opts)
 	case "auth":
@@ -117,7 +119,8 @@ func printUsage(w io.Writer) {
 	_, _ = fmt.Fprint(w, `Usage: avash <command> [options]
 
 Commands:
-  run       Evaluate configured events and update the Gravatar avatar
+  run       Evaluate configured events and update target provider avatars
+  set       Update target provider avatars directly to a specified image
   generate  Composite event avatars from a base avatar and transparent overlays
   auth      Run the one-time Gravatar OAuth2 flow to obtain an access token
   version   Print the avash version

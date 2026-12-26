@@ -26,6 +26,7 @@ See it running live in [gymynnym/gymynnym](https://github.com/gymynnym/gymynnym/
 - [**Concurrent data fetching**](docs/features/events/priority.md): fetches external weather and holiday data concurrently in goroutines before evaluating priority order.
 - [**Duplicate update prevention**](docs/features/cli/run.md): inspects `GET /v3/me/avatars?selected_email_hash=<EMAIL_HASH>` before uploading so unchanged avatars are skipped and previously uploaded avatars are reused.
 - [**Avatar generation**](docs/features/cli/generate.md): composites transparent overlay images from `--overlay-dir` onto a base avatar image to populate `./avatars` for your active config.
+- [**Direct one-command update**](docs/features/cli/set.md): push a single image directly to selected targets (`avash set new-avatar.png -t gravatar`) without configuring events.
 
 ## Quick start
 
@@ -68,12 +69,17 @@ enabled = false
 avash generate -b base.png -c avash.toml -a ./avatars -o ./overlays
 ```
 
-4. Run [`avash run`](docs/features/cli/run.md):
+4. Run [`avash run`](docs/features/cli/run.md) (or push a specific image immediately with [`avash set`](docs/features/cli/set.md)):
 
 ```sh
 GRAVATAR_ACCESS_TOKEN=... \
 GRAVATAR_EMAIL=you@example.com \
 avash run -c avash.toml -d ./avatars
+
+# Or set an avatar image directly without events
+GRAVATAR_ACCESS_TOKEN=... \
+GRAVATAR_EMAIL=you@example.com \
+avash set new-avatar.png -t gravatar
 ```
 
 ## GitHub Action
