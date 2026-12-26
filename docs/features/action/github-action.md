@@ -12,7 +12,8 @@ The repository root [action.yml](../../../action.yml) defines a composite GitHub
 | `email` | Yes | | Gravatar account email address (hashed automatically with SHA-256). |
 | `config` | No | `avash.toml` | Path to the TOML configuration file. |
 | `avatar-dir` | No | `./avatars` | Path to the directory containing avatar images. |
-| `dry-run` | No | `false` | Set to `"true"` to verify matching without modifying Gravatar. |
+| `targets` | No | `""` | Comma-separated target providers (overrides `targets` in `avash.toml`). |
+| `dry-run` | No | `false` | Set to `"true"` to verify matching without modifying target providers. |
 
 ## Workflow Example
 

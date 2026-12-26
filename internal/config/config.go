@@ -21,9 +21,12 @@ const (
 
 	SeasonModeAlways = "always"
 	SeasonModeChange = "change"
+
+	TargetGravatar = "gravatar"
 )
 
 var (
+	ValidTargets  = []string{TargetGravatar}
 	ValidEvents   = []string{EventWeather, EventHoliday, EventWeekday, EventDate, EventSeason, EventRandom}
 	ValidWeathers = []string{"clear", "cloudy", "rain", "snow"}
 	ValidWeekdays = []string{"sun", "mon", "tue", "wed", "thu", "fri", "sat"}
@@ -31,10 +34,12 @@ var (
 )
 
 type Config struct {
-	Timezone      string         `toml:"timezone"`
-	DefaultAvatar string         `toml:"default_avatar"`
-	Generate      GenerateConfig `toml:"generate"`
-	Event         EventConfig    `toml:"event"`
+	Timezone       string         `toml:"timezone"`
+	DefaultAvatar  string         `toml:"default_avatar"`
+	Targets        []string       `toml:"targets"`
+	Generate       GenerateConfig `toml:"generate"`
+	Event          EventConfig    `toml:"event"`
+	targetsDefined bool
 }
 
 type GenerateConfig struct {
@@ -123,6 +128,7 @@ func Parse(data []byte) (*Config, error) {
 		return nil, fmt.Errorf("unknown configuration keys: %s", strings.Join(keys, ", "))
 	}
 
+	cfg.targetsDefined = meta.IsDefined("targets")
 	cfg.Event.Weather.defined = meta.IsDefined("event", EventWeather)
 	cfg.Event.Holiday.defined = meta.IsDefined("event", EventHoliday)
 	cfg.Event.Weekday.defined = meta.IsDefined("event", EventWeekday)
@@ -140,6 +146,7 @@ func Parse(data []byte) (*Config, error) {
 func (c *Config) normalize() {
 	c.Timezone = strings.TrimSpace(c.Timezone)
 	c.DefaultAvatar = strings.TrimSpace(c.DefaultAvatar)
+	c.Targets = normalizeLowerSlice(c.Targets)
 	c.Generate.Base = strings.TrimSpace(c.Generate.Base)
 	c.Generate.OverlayDir = strings.TrimSpace(c.Generate.OverlayDir)
 	for i, name := range c.Event.Priority {
@@ -169,6 +176,18 @@ func (c *Config) Validate() error {
 		if _, err := time.LoadLocation(c.Timezone); err != nil {
 			errs = append(errs, fmt.Errorf("timezone %q is invalid: %w", c.Timezone, err))
 		}
+	}
+
+	seenTargets := make(map[string]bool, len(c.Targets))
+	for _, name := range c.Targets {
+		if !slices.Contains(ValidTargets, name) {
+			errs = append(errs, fmt.Errorf("targets contains unknown target %q (valid: %s)", name, strings.Join(ValidTargets, ", ")))
+			continue
+		}
+		if seenTargets[name] {
+			errs = append(errs, fmt.Errorf("targets contains duplicate target %q", name))
+		}
+		seenTargets[name] = true
 	}
 
 	seenPriority := make(map[string]bool, len(c.Event.Priority))
@@ -262,6 +281,10 @@ func (c *Config) Validate() error {
 	}
 
 	return errors.Join(errs...)
+}
+
+func (c *Config) HasTargets() bool {
+	return c.targetsDefined
 }
 
 func (c *Config) IsEventEnabled(name string) bool {

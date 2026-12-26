@@ -9,6 +9,7 @@ func TestParseValidConfigAndImplicitEnabledFlags(t *testing.T) {
 	input := `
 timezone = "Asia/Seoul"
 default_avatar = "default.png"
+targets = ["Gravatar"]
 
 [generate]
 base = "base.png"
@@ -42,6 +43,9 @@ allowed = ["spring", "winter"]
 	if cfg.DefaultAvatar != "default.png" {
 		t.Errorf("expected default_avatar default.png, got %q", cfg.DefaultAvatar)
 	}
+	if !cfg.HasTargets() || len(cfg.Targets) != 1 || cfg.Targets[0] != TargetGravatar {
+		t.Errorf("expected normalized targets [gravatar], got defined=%v targets=%v", cfg.HasTargets(), cfg.Targets)
+	}
 	if cfg.Generate.Base != "base.png" || cfg.Generate.OverlayDir != "./overlays" {
 		t.Errorf("unexpected generate config: %+v", cfg.Generate)
 	}
@@ -74,6 +78,29 @@ allowed = ["spring", "winter"]
 	if err != nil || loc.String() != "Asia/Seoul" {
 		t.Fatalf("expected Asia/Seoul location, got %v, %v", loc, err)
 	}
+
+	omittedCfg, err := Parse([]byte(`
+[event]
+priority = []
+`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if omittedCfg.HasTargets() {
+		t.Error("expected omitted targets to report HasTargets() == false")
+	}
+
+	emptyTargetsCfg, err := Parse([]byte(`
+targets = []
+[event]
+priority = []
+`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !emptyTargetsCfg.HasTargets() || len(emptyTargetsCfg.Targets) != 0 {
+		t.Errorf("expected explicit empty targets, got defined=%v targets=%v", emptyTargetsCfg.HasTargets(), emptyTargetsCfg.Targets)
+	}
 }
 
 func TestParseValidationErrors(t *testing.T) {
@@ -82,6 +109,24 @@ func TestParseValidationErrors(t *testing.T) {
 		toml    string
 		wantSub string
 	}{
+		{
+			name: "unknown target",
+			toml: `
+targets = ["discord"]
+[event]
+priority = []
+`,
+			wantSub: `unknown target "discord"`,
+		},
+		{
+			name: "duplicate target",
+			toml: `
+targets = ["gravatar", "gravatar"]
+[event]
+priority = []
+`,
+			wantSub: `duplicate target "gravatar"`,
+		},
 		{
 			name: "unknown top-level key",
 			toml: `

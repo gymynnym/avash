@@ -12,7 +12,8 @@
 | `email` | 예 | | Gravatar 계정 이메일 주소(내부에서 자동으로 SHA-256 해시 변환). |
 | `config` | 아니요 | `avash.toml` | TOML 설정 파일 경로. |
 | `avatar-dir` | 아니요 | `./avatars` | 아바타 이미지 디렉토리 경로. |
-| `dry-run` | 아니요 | `false` | `"true"`로 지정하면 Gravatar를 수정하지 않고 매칭 결과만 확인한다. |
+| `targets` | 아니요 | `""` | 쉼표로 구분한 대상 provider 목록(`avash.toml`의 `targets`를 재정의). |
+| `dry-run` | 아니요 | `false` | `"true"`로 지정하면 provider를 수정하지 않고 매칭 결과만 확인한다. |
 
 ## 워크플로우 예시
 

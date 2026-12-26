@@ -16,6 +16,7 @@
 ```toml
 timezone = "Asia/Seoul"
 default_avatar = "default.png"
+targets = ["gravatar"]
 
 [generate]
 base = "default.png"
@@ -37,5 +38,6 @@ enabled = false
 
 - `timezone`: optional IANA timezone identifier (defaults to `UTC`). Individual calendar events (`holiday`, `weekday`, `date`, `season`) can override it with their own `timezone` field.
 - `default_avatar`: optional fallback avatar image applied by [`avash run`](../cli/run.md) when no event matches (resolved directly or relative to `--avatar-dir`). Also used as a fallback base image by [`avash generate`](../cli/generate.md) when `-b` and `generate.base` are omitted.
+- `targets`: optional list of target providers to update (currently `gravatar`). When omitted, `avash` automatically selects every registered provider whose credential environment variables are configured. Setting `targets = []` skips all provider updates. Can be overridden per invocation with `-t` / `--target`.
 - `generate.base` / `generate.overlay_dir`: optional default paths for [`avash generate`](../cli/generate.md); CLI flags `-b` and `-o` override these values when provided.
 - `event.priority`: ordered list of event names evaluated by the [priority engine](../events/priority.md). Duplicate or unknown names fail validation.

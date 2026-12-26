@@ -18,6 +18,10 @@ inputs:
     description: Path to the directory containing event avatar images
     required: false
     default: ./avatars
+  targets:
+    description: Comma-separated target providers to update (overrides avash.toml)
+    required: false
+    default: ""
   dry-run:
     description: Evaluate events without modifying Gravatar when set to true
     required: false
@@ -38,6 +42,7 @@ runs:
         GRAVATAR_EMAIL: ${{ inputs.email }}
         AVASH_CONFIG: ${{ inputs.config }}
         AVASH_AVATAR_DIR: ${{ inputs.avatar-dir }}
+        AVASH_TARGETS: ${{ inputs.targets }}
         AVASH_DRY_RUN: ${{ inputs.dry-run }}
       run: |
         set -euo pipefail
@@ -48,6 +53,9 @@ runs:
         bin="${RUNNER_TEMP}/avash${ext}"
         go -C "$GITHUB_ACTION_PATH" build -o "$bin" ./cmd/avash
         args=(run -c "$AVASH_CONFIG" -d "$AVASH_AVATAR_DIR")
+        if [ -n "$AVASH_TARGETS" ]; then
+          args+=(-t "$AVASH_TARGETS")
+        fi
         if [ "$AVASH_DRY_RUN" = "true" ]; then
           args+=(--dry-run)
         fi

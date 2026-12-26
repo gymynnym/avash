@@ -1,5 +1,6 @@
 timezone = "Asia/Seoul"
 default_avatar = "default.png"
+targets = ["gravatar"]
 
 [generate]
 base = "default.png"

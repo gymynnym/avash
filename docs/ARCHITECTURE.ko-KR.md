@@ -16,7 +16,8 @@
   - `config/`: 단일 TOML 설정 로드, 정규화와 무결성 검증
   - `event/`: 고루틴 동시 정보 수집, 우선순위 엔진과 이벤트 구현체
   - `generate/`: 투명 오버레이 탐색, Catmull-Rom 리사이즈와 알파 합성
-  - `gravatar/`: 아바타 중복 변경 방지 및 동기화 서비스
+  - `gravatar/`: Gravatar 아바타 중복 변경 방지 및 동기화 서비스
+  - `provider/`: 대상 provider 인터페이스, 레지스트리, 자격증명 자동 감지와 병렬 동기화
 - `examples/`: 예시 `avash.toml` 설정 파일과 투명 오버레이 에셋(`overlays/`)
 - `scripts/hooks/`: `mise`와 Lefthook이 실행하는 저장소 검증 스크립트
 - `docs/`: 프로젝트 문서

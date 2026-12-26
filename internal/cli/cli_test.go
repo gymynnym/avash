@@ -67,8 +67,13 @@ func (s *stubOAuthAPI) ExchangeCode(_ context.Context, _, _, _, code string) (*g
 
 func TestRunCommandValidationAndExecution(t *testing.T) {
 	t.Run("fails on missing env vars", func(t *testing.T) {
+		dir := t.TempDir()
+		cfgPath := filepath.Join(dir, "avash.toml")
+		if err := os.WriteFile(cfgPath, []byte("[event]\npriority = []\n"), 0o600); err != nil {
+			t.Fatal(err)
+		}
 		var stdout, stderr bytes.Buffer
-		err := Execute(context.Background(), []string{"run"}, Options{
+		err := Execute(context.Background(), []string{"run", "-c", cfgPath}, Options{
 			Stdout: &stdout,
 			Stderr: &stderr,
 			Getenv: func(string) string { return "" },
@@ -79,7 +84,12 @@ func TestRunCommandValidationAndExecution(t *testing.T) {
 	})
 
 	t.Run("fails on invalid email format", func(t *testing.T) {
-		err := Execute(context.Background(), []string{"run"}, Options{
+		dir := t.TempDir()
+		cfgPath := filepath.Join(dir, "avash.toml")
+		if err := os.WriteFile(cfgPath, []byte("[event]\npriority = []\n"), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		err := Execute(context.Background(), []string{"run", "-c", cfgPath}, Options{
 			Stdout: &bytes.Buffer{},
 			Stderr: &bytes.Buffer{},
 			Getenv: func(k string) string {
@@ -94,6 +104,40 @@ func TestRunCommandValidationAndExecution(t *testing.T) {
 		})
 		if err == nil || !strings.Contains(err.Error(), "invalid GRAVATAR_EMAIL") {
 			t.Fatalf("expected invalid email error, got %v", err)
+		}
+	})
+
+	t.Run("skips without error when targets is empty in config or via flag", func(t *testing.T) {
+		dir := t.TempDir()
+		cfgPath := filepath.Join(dir, "avash.toml")
+		if err := os.WriteFile(cfgPath, []byte("targets = []\n[event]\npriority = []\n"), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		var stdout bytes.Buffer
+		if err := Execute(context.Background(), []string{"run", "-c", cfgPath}, Options{
+			Stdout: &stdout,
+			Stderr: &bytes.Buffer{},
+			Getenv: func(string) string { return "" },
+		}); err != nil {
+			t.Fatalf("expected empty targets to succeed without env, got %v", err)
+		}
+		if !strings.Contains(stdout.String(), "No targets configured") {
+			t.Fatalf("unexpected output: %q", stdout.String())
+		}
+
+		if err := os.WriteFile(cfgPath, []byte("targets = [\"gravatar\"]\n[event]\npriority = []\n"), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		stdout.Reset()
+		if err := Execute(context.Background(), []string{"run", "-c", cfgPath, "-t", ""}, Options{
+			Stdout: &stdout,
+			Stderr: &bytes.Buffer{},
+			Getenv: func(string) string { return "" },
+		}); err != nil {
+			t.Fatalf("expected empty -t flag to override config and skip, got %v", err)
+		}
+		if !strings.Contains(stdout.String(), "No targets configured") {
+			t.Fatalf("unexpected output for empty -t: %q", stdout.String())
 		}
 	})
 
@@ -209,7 +253,7 @@ allowed = ["mon"]
 		if err := Execute(context.Background(), []string{"run", "-c", cfgPath, "-d", avatarDir}, opts); err != nil {
 			t.Fatalf("fallback upload failed: %v", err)
 		}
-		if api.uploaded != 1 || !strings.Contains(stdout.String(), "uploaded and activated default avatar") {
+		if api.uploaded != 1 || !strings.Contains(stdout.String(), "uploaded and activated") {
 			t.Fatalf("expected default avatar upload, stdout=%q uploads=%d", stdout.String(), api.uploaded)
 		}
 
@@ -392,6 +436,9 @@ allowed = ["12-25"]
 		gotRun := runHelp.String()
 		if !strings.Contains(gotRun, "-c, --config-file <path>") || strings.Count(gotRun, "--config-file") != 1 {
 			t.Fatalf("expected single-line -c, --config-file in run help:\n%s", gotRun)
+		}
+		if !strings.Contains(gotRun, "-t, --target <list>") || strings.Count(gotRun, "--target") != 1 {
+			t.Fatalf("expected single-line -t, --target in run help:\n%s", gotRun)
 		}
 	})
 }

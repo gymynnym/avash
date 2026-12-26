@@ -16,7 +16,8 @@
   - `config/`: Single TOML loader, normalization, and schema validation
   - `event/`: Concurrent event fetcher, priority engine, and event implementations
   - `generate/`: Transparent overlay resolution, Catmull-Rom scaling, and alpha compositing
-  - `gravatar/`: Avatar deduplication and synchronization service
+  - `gravatar/`: Gravatar avatar deduplication and synchronization service
+  - `provider/`: Target provider interface, registry, auto-detection, and concurrent fan-out sync
 - `examples/`: Sample `avash.toml` configuration and transparent overlay assets (`overlays/`)
 - `scripts/hooks/`: Repository validation scripts executed by `mise` and Lefthook
 - `docs/`: Project documentation

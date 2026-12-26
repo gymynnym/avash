@@ -12,6 +12,7 @@ import (
 	"github.com/gymynnym/avash/internal/api/openmeteo"
 	"github.com/gymynnym/avash/internal/event"
 	"github.com/gymynnym/avash/internal/gravatar"
+	"github.com/gymynnym/avash/internal/provider"
 )
 
 type OAuthAPI interface {
@@ -27,6 +28,7 @@ type Options struct {
 	Getenv          func(string) string
 	Now             func() time.Time
 	GravatarAPI     gravatar.API
+	Providers       []provider.Provider
 	OAuthAPI        OAuthAPI
 	WeatherProvider event.WeatherProvider
 	HolidayProvider event.HolidayProvider
