@@ -20,17 +20,22 @@
 
 ## 개요
 
-`avash`(`(ava)tar + (sh)ifter`)는 설정한 이벤트에 따라 Gravatar 아바타를 자동으로 전환하는 Go CLI 프로그램 및 GitHub Action입니다.
+`avash`(`(ava)tar + (sh)ifter`)는 설정한 이벤트에 따라 지원하는 provider([Gravatar](features/providers/gravatar.ko-KR.md), [Bluesky](features/providers/bluesky.ko-KR.md))의 아바타를 자동으로 전환하는 Go CLI 프로그램 및 GitHub Action입니다.
 
-- [**단일 TOML 설정**](features/config/toml.ko-KR.md): 하나의 파일에서 이벤트 활성화, 우선순위, 허용 조건을 관리합니다.
+- [**단일 TOML 설정**](features/config/toml.ko-KR.md): 하나의 파일에서 이벤트 활성화, 우선순위, 대상 provider, 허용 조건을 관리합니다.
 - [**동시 정보 수집**](features/events/priority.ko-KR.md): 우선순위 평가 전에 날씨와 공휴일 같은 외부 데이터를 고루틴으로 동시에 불러옵니다.
-- [**중복 변경 방지**](features/cli/run.ko-KR.md): `GET /v3/me/avatars?selected_email_hash=<EMAIL_HASH>` 응답을 확인해 동일한 아바타가 이미 적용되어 있으면 건너뛰고, 기존 업로드 이미지를 재사용합니다.
+- [**다중 provider 동기화**](features/providers/_index.ko-KR.md): 선택한 대상 provider를 병렬로 업데이트하며 provider별 중복 업로드를 방지합니다.
 - [**아바타 자동 생성**](features/cli/generate.ko-KR.md): 기본 아바타 이미지 위에 `--overlay-dir`의 투명 오버레이 이미지를 합성해 현재 설정에 필요한 `./avatars` 이미지를 일괄 생성합니다.
-- [**단일 명령 직접 적용**](features/cli/set.ko-KR.md): 이벤트 설정 없이 지정한 이미지 한 장을 선택한 대상에 즉시 반영합니다(`avash set new-avatar.png -t gravatar`).
+- [**단일 명령 직접 적용**](features/cli/set.ko-KR.md): 이벤트 설정 없이 지정한 이미지 한 장을 선택한 대상에 즉시 반영합니다(`avash set new-avatar.png -t gravatar,bluesky`).
 
 ## 빠른 시작
 
-1. [Gravatar 개발자 대시보드](https://gravatar.com/developers/new-application)에서 애플리케이션을 생성한 뒤, 생성된 앱의 설정 화면에서 Redirect URL에 `http://127.0.0.1:8787/callback`을 등록하고 Client ID와 Client Secret을 확인해 [`avash auth`](features/cli/auth.ko-KR.md)로 1회성 액세스 토큰을 발급받습니다.
+### 1. [provider](features/providers/_index.ko-KR.md) 인증 준비
+
+<details>
+<summary><strong>Gravatar</strong></summary>
+
+[Gravatar 개발자 대시보드](https://gravatar.com/developers/new-application)에서 앱을 생성하고 Redirect URL에 `http://127.0.0.1:8787/callback`을 추가한 뒤 [`avash auth`](features/cli/auth.ko-KR.md)로 토큰을 발급받습니다.
 
 ![Gravatar 새 애플리케이션 생성 화면](screenshots/gravatar-create-application.png)
 
@@ -43,7 +48,20 @@ GRAVATAR_REDIRECT_URI=http://127.0.0.1:8787/callback \
 avash auth
 ```
 
-2. `avash.toml`([예시 파일](../examples/avash.toml))을 작성하고 [`./avatars`](features/config/avatars.ko-KR.md) 디렉토리에 아바타 이미지를 배치합니다.
+</details>
+
+<details>
+<summary><strong>Bluesky</strong></summary>
+
+[Bluesky App Passwords](https://bsky.app/settings/app-passwords)에서 **Add App Password**를 눌러(Direct Messages 권한은 체크하지 않음) 비밀번호를 복사합니다.
+
+![Bluesky App Password 추가 화면](screenshots/bluesky-app-password.png)
+
+</details>
+
+### 2. `avash.toml`과 [`./avatars`](features/config/avatars.ko-KR.md) 준비
+
+`avash.toml`([예시](../examples/avash.toml))을 작성하고 이미지를 배치합니다(필요하면 [`avash generate`](features/cli/generate.ko-KR.md)로 오버레이를 합성합니다).
 
 ```toml
 timezone = "Asia/Seoul"
@@ -63,23 +81,24 @@ allowed = ["christmas"]
 enabled = false
 ```
 
-3. (선택) [`avash generate`](features/cli/generate.ko-KR.md)로 기본 아바타 위에 투명 오버레이를 합성해 아바타 이미지를 자동 생성합니다.
-
 ```sh
+# 선택: 기본 아바타에 오버레이 합성
 avash generate -b base.png -c avash.toml -a ./avatars -o ./overlays
 ```
 
-4. [`avash run`](features/cli/run.ko-KR.md)을 실행합니다(또는 [`avash set`](features/cli/set.ko-KR.md)으로 특정 이미지를 즉시 적용합니다).
+### 3. 실행
+
+[`avash run`](features/cli/run.ko-KR.md)을 실행하거나 [`avash set`](features/cli/set.ko-KR.md)으로 단일 이미지를 즉시 적용합니다.
 
 ```sh
 GRAVATAR_ACCESS_TOKEN=... \
 GRAVATAR_EMAIL=you@example.com \
+BLUESKY_IDENTIFIER=you.bsky.social \
+BLUESKY_APP_PASSWORD=... \
 avash run -c avash.toml -d ./avatars
 
-# 이벤트 없이 이미지 한 장을 바로 적용
-GRAVATAR_ACCESS_TOKEN=... \
-GRAVATAR_EMAIL=you@example.com \
-avash set new-avatar.png -t gravatar
+# 이벤트 없이 단일 이미지 바로 적용
+avash set new-avatar.png -t gravatar,bluesky
 ```
 
 ## GitHub Action
@@ -99,10 +118,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-      - uses: gymynnym/avash@v0.1.1
+      - uses: gymynnym/avash@v0.2.0
         with:
-          access-token: ${{ secrets.GRAVATAR_ACCESS_TOKEN }}
-          email: ${{ secrets.GRAVATAR_EMAIL }}
+          gravatar-access-token: ${{ secrets.GRAVATAR_ACCESS_TOKEN }}
+          gravatar-email: ${{ secrets.GRAVATAR_EMAIL }}
+          bluesky-identifier: ${{ secrets.BLUESKY_IDENTIFIER }}
+          bluesky-app-password: ${{ secrets.BLUESKY_APP_PASSWORD }}
           config: avash.toml
           avatar-dir: ./avatars
 ```

@@ -23,10 +23,11 @@ const (
 	SeasonModeChange = "change"
 
 	TargetGravatar = "gravatar"
+	TargetBluesky  = "bluesky"
 )
 
 var (
-	ValidTargets  = []string{TargetGravatar}
+	ValidTargets  = []string{TargetGravatar, TargetBluesky}
 	ValidEvents   = []string{EventWeather, EventHoliday, EventWeekday, EventDate, EventSeason, EventRandom}
 	ValidWeathers = []string{"clear", "cloudy", "rain", "snow"}
 	ValidWeekdays = []string{"sun", "mon", "tue", "wed", "thu", "fri", "sat"}

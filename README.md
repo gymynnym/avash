@@ -20,17 +20,22 @@ See it running live in [gymynnym/gymynnym](https://github.com/gymynnym/gymynnym/
 
 ## Overview
 
-`avash` (`(ava)tar + (sh)ifter`) is a Go CLI program and GitHub Action that updates your Gravatar avatar automatically based on configured events.
+`avash` (`(ava)tar + (sh)ifter`) is a Go CLI program and GitHub Action that updates your avatar automatically across supported providers ([Gravatar](docs/features/providers/gravatar.md), [Bluesky](docs/features/providers/bluesky.md)) based on configured events.
 
-- [**Single TOML configuration**](docs/features/config/toml.md): enable events, define evaluation priority, and filter allowed conditions in one file.
+- [**Single TOML configuration**](docs/features/config/toml.md): enable events, define evaluation priority, select target providers, and filter allowed conditions in one file.
 - [**Concurrent data fetching**](docs/features/events/priority.md): fetches external weather and holiday data concurrently in goroutines before evaluating priority order.
-- [**Duplicate update prevention**](docs/features/cli/run.md): inspects `GET /v3/me/avatars?selected_email_hash=<EMAIL_HASH>` before uploading so unchanged avatars are skipped and previously uploaded avatars are reused.
+- [**Multi-provider synchronization**](docs/features/providers/_index.md): updates configured targets concurrently with per-provider duplicate-upload prevention.
 - [**Avatar generation**](docs/features/cli/generate.md): composites transparent overlay images from `--overlay-dir` onto a base avatar image to populate `./avatars` for your active config.
-- [**Direct one-command update**](docs/features/cli/set.md): push a single image directly to selected targets (`avash set new-avatar.png -t gravatar`) without configuring events.
+- [**Direct one-command update**](docs/features/cli/set.md): push a single image directly to selected targets (`avash set new-avatar.png -t gravatar,bluesky`) without configuring events.
 
 ## Quick start
 
-1. Create an application at the [Gravatar Developer Dashboard](https://gravatar.com/developers/new-application), open the created application's settings to add `http://127.0.0.1:8787/callback` as a Redirect URL and copy your Client ID and Client Secret, then issue a one-time access token with [`avash auth`](docs/features/cli/auth.md):
+### 1. Prepare [provider](docs/features/providers/_index.md) credentials
+
+<details>
+<summary><strong>Gravatar</strong></summary>
+
+Create an app at the [Gravatar Developer Dashboard](https://gravatar.com/developers/new-application), add `http://127.0.0.1:8787/callback` under Redirect URLs, and issue a token with [`avash auth`](docs/features/cli/auth.md):
 
 ![Gravatar Create New Application](docs/screenshots/gravatar-create-application.png)
 
@@ -43,7 +48,20 @@ GRAVATAR_REDIRECT_URI=http://127.0.0.1:8787/callback \
 avash auth
 ```
 
-2. Create `avash.toml` (see [examples/avash.toml](examples/avash.toml)) and place avatar images under [`./avatars`](docs/features/config/avatars.md):
+</details>
+
+<details>
+<summary><strong>Bluesky</strong></summary>
+
+Open [Bluesky App Passwords](https://bsky.app/settings/app-passwords), click **Add App Password** (leave direct messages unchecked), and copy the generated password:
+
+![Bluesky Add App Password](docs/screenshots/bluesky-app-password.png)
+
+</details>
+
+### 2. Configure `avash.toml` and [`./avatars`](docs/features/config/avatars.md)
+
+Create `avash.toml` ([example](examples/avash.toml)) and add avatar images (or generate them with [`avash generate`](docs/features/cli/generate.md)):
 
 ```toml
 timezone = "Asia/Seoul"
@@ -63,23 +81,24 @@ allowed = ["christmas"]
 enabled = false
 ```
 
-3. (Optional) Generate event avatars from a base image and transparent overlays with [`avash generate`](docs/features/cli/generate.md):
-
 ```sh
+# Optional: composite overlays onto a base avatar
 avash generate -b base.png -c avash.toml -a ./avatars -o ./overlays
 ```
 
-4. Run [`avash run`](docs/features/cli/run.md) (or push a specific image immediately with [`avash set`](docs/features/cli/set.md)):
+### 3. Run
+
+Run [`avash run`](docs/features/cli/run.md) or push a single image with [`avash set`](docs/features/cli/set.md):
 
 ```sh
 GRAVATAR_ACCESS_TOKEN=... \
 GRAVATAR_EMAIL=you@example.com \
+BLUESKY_IDENTIFIER=you.bsky.social \
+BLUESKY_APP_PASSWORD=... \
 avash run -c avash.toml -d ./avatars
 
-# Or set an avatar image directly without events
-GRAVATAR_ACCESS_TOKEN=... \
-GRAVATAR_EMAIL=you@example.com \
-avash set new-avatar.png -t gravatar
+# Direct update without events
+avash set new-avatar.png -t gravatar,bluesky
 ```
 
 ## GitHub Action
@@ -99,10 +118,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-      - uses: gymynnym/avash@v0.1.1
+      - uses: gymynnym/avash@v0.2.0
         with:
-          access-token: ${{ secrets.GRAVATAR_ACCESS_TOKEN }}
-          email: ${{ secrets.GRAVATAR_EMAIL }}
+          gravatar-access-token: ${{ secrets.GRAVATAR_ACCESS_TOKEN }}
+          gravatar-email: ${{ secrets.GRAVATAR_EMAIL }}
+          bluesky-identifier: ${{ secrets.BLUESKY_IDENTIFIER }}
+          bluesky-app-password: ${{ secrets.BLUESKY_APP_PASSWORD }}
           config: avash.toml
           avatar-dir: ./avatars
 ```

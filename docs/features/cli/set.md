@@ -2,7 +2,7 @@
 
 [🇺🇸 English](set.md) / [🇰🇷 &#xD55C;&#xAD6D;&#xC5B4;](set.ko-KR.md)
 
-`avash set <image-path>` updates all selected target providers directly to the given image file without evaluating events.
+`avash set <image-path>` updates all selected target [providers](../providers/_index.md) directly to the given image file without evaluating events.
 
 ## Flags
 
@@ -21,7 +21,7 @@ GRAVATAR_EMAIL=you@example.com \
 avash set new-avatar.png
 
 # Explicitly select targets on the command line (flags may appear before or after the path)
-avash set new-avatar.png -t gravatar
+avash set new-avatar.png -t gravatar,bluesky
 
 # Use targets defined in avash.toml
 avash set -c avash.toml new-avatar.png

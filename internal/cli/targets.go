@@ -38,7 +38,10 @@ func buildProviderRegistry(opts Options) *provider.Registry {
 	if len(opts.Providers) > 0 {
 		return provider.NewRegistry(opts.Providers...)
 	}
-	return provider.NewRegistry(provider.NewGravatarProvider(opts.GravatarAPI))
+	return provider.NewRegistry(
+		provider.NewGravatarProvider(opts.GravatarAPI),
+		provider.NewBlueskyProvider(opts.BlueskyAPI),
+	)
 }
 
 func resolveTargets(opts Options, cfg *config.Config, flagTargets targetListFlag) ([]provider.Provider, error) {

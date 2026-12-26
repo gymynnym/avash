@@ -2,7 +2,7 @@
 
 [🇺🇸 English](set.md) / [🇰🇷 한국어](set.ko-KR.md)
 
-`avash set <image-path>`는 이벤트 평가 없이 지정한 이미지 파일로 선택된 대상 provider의 아바타를 즉시 일괄 업데이트한다.
+`avash set <image-path>`는 이벤트 평가 없이 지정한 이미지 파일로 선택된 대상 [provider](../providers/_index.ko-KR.md)의 아바타를 즉시 일괄 업데이트한다.
 
 ## 플래그
 
@@ -21,7 +21,7 @@ GRAVATAR_EMAIL=you@example.com \
 avash set new-avatar.png
 
 # 명령줄에서 대상을 직접 지정(플래그는 파일 경로 앞뒤 어디에나 배치 가능)
-avash set new-avatar.png -t gravatar
+avash set new-avatar.png -t gravatar,bluesky
 
 # avash.toml에 정의한 targets 사용
 avash set -c avash.toml new-avatar.png

@@ -1,15 +1,24 @@
 name: Avash Action
-description: Shift your Gravatar avatar automatically based on configured events
+description: Shift your avatar automatically across supported providers based on configured events
 branding:
   icon: user
   color: white
 inputs:
-  access-token:
+  gravatar-access-token:
     description: Gravatar OAuth2 access token
-    required: true
-  email:
+    required: false
+  gravatar-email:
     description: Gravatar account email address
-    required: true
+    required: false
+  bluesky-identifier:
+    description: Bluesky handle or DID
+    required: false
+  bluesky-app-password:
+    description: Bluesky App Password
+    required: false
+  bluesky-service-url:
+    description: Optional Bluesky PDS service URL (defaults to https://bsky.social)
+    required: false
   config:
     description: Path to the avash TOML configuration file
     required: false
@@ -23,7 +32,7 @@ inputs:
     required: false
     default: ""
   dry-run:
-    description: Evaluate events without modifying Gravatar when set to true
+    description: Evaluate events without modifying target providers when set to true
     required: false
     default: "false"
 
@@ -38,8 +47,11 @@ runs:
     - name: Build and run avash
       shell: bash
       env:
-        GRAVATAR_ACCESS_TOKEN: ${{ inputs.access-token }}
-        GRAVATAR_EMAIL: ${{ inputs.email }}
+        GRAVATAR_ACCESS_TOKEN: ${{ inputs.gravatar-access-token }}
+        GRAVATAR_EMAIL: ${{ inputs.gravatar-email }}
+        BLUESKY_IDENTIFIER: ${{ inputs.bluesky-identifier }}
+        BLUESKY_APP_PASSWORD: ${{ inputs.bluesky-app-password }}
+        BLUESKY_SERVICE_URL: ${{ inputs.bluesky-service-url }}
         AVASH_CONFIG: ${{ inputs.config }}
         AVASH_AVATAR_DIR: ${{ inputs.avatar-dir }}
         AVASH_TARGETS: ${{ inputs.targets }}

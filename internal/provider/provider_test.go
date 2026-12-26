@@ -1,12 +1,17 @@
 package provider
 
 import (
+	"bytes"
 	"context"
 	"errors"
+	"image"
+	"image/color"
+	"image/gif"
 	"strings"
 	"testing"
 	"time"
 
+	blueskyapi "github.com/gymynnym/avash/internal/api/bluesky"
 	gravatarapi "github.com/gymynnym/avash/internal/api/gravatar"
 	"github.com/gymynnym/avash/internal/avatar"
 )
@@ -197,4 +202,157 @@ func TestGravatarProvider(t *testing.T) {
 	if api.lastEmailHash != wantHash {
 		t.Fatalf("expected hashed email %q, got %q", wantHash, api.lastEmailHash)
 	}
+}
+
+type fakeBlueskyAPI struct {
+	serviceURL     string
+	profile        *blueskyapi.ProfileRecord
+	uploadedMIME   string
+	uploadedData   []byte
+	uploadCalls    int
+	putCalls       int
+	lastPutRecord  map[string]any
+	lastSwapRecord string
+}
+
+func (f *fakeBlueskyAPI) CreateSession(_ context.Context, serviceURL, identifier, _ string) (*blueskyapi.Session, error) {
+	f.serviceURL = serviceURL
+	return &blueskyapi.Session{
+		DID:       "did:plc:testuser",
+		Handle:    identifier,
+		AccessJWT: "jwt-1",
+		PDSURL:    serviceURL,
+	}, nil
+}
+
+func (f *fakeBlueskyAPI) GetProfileRecord(_ context.Context, _ *blueskyapi.Session) (*blueskyapi.ProfileRecord, error) {
+	return f.profile, nil
+}
+
+func (f *fakeBlueskyAPI) UploadBlob(_ context.Context, _ *blueskyapi.Session, mimeType string, data []byte) (*blueskyapi.Blob, error) {
+	f.uploadCalls++
+	f.uploadedMIME = mimeType
+	f.uploadedData = append([]byte(nil), data...)
+	return &blueskyapi.Blob{
+		Type:     "blob",
+		Ref:      blueskyapi.BlobRef{Link: ComputeRawCIDv1(data)},
+		MimeType: mimeType,
+		Size:     int64(len(data)),
+	}, nil
+}
+
+func (f *fakeBlueskyAPI) PutProfileRecord(_ context.Context, _ *blueskyapi.Session, record map[string]any, swapRecord string) error {
+	f.putCalls++
+	f.lastPutRecord = record
+	f.lastSwapRecord = swapRecord
+	return nil
+}
+
+func TestBlueskyProvider(t *testing.T) {
+	t.Run("validates environment variables and custom service URL", func(t *testing.T) {
+		p := NewBlueskyProvider(&fakeBlueskyAPI{})
+		emptyEnv := func(string) string { return "" }
+		if p.IsConfigured(emptyEnv) {
+			t.Fatal("expected unconfigured with empty env")
+		}
+		if err := p.ValidateEnv(emptyEnv); err == nil ||
+			!strings.Contains(err.Error(), EnvBlueskyIdentifier) ||
+			!strings.Contains(err.Error(), EnvBlueskyAppPassword) {
+			t.Fatalf("expected missing env errors, got %v", err)
+		}
+
+		badURL := map[string]string{
+			EnvBlueskyIdentifier:  "alice.bsky.social",
+			EnvBlueskyAppPassword: "xxxx-xxxx-xxxx-xxxx",
+			EnvBlueskyServiceURL:  "ftp://pds.example",
+		}
+		if err := p.ValidateEnv(func(k string) string { return badURL[k] }); err == nil || !strings.Contains(err.Error(), EnvBlueskyServiceURL) {
+			t.Fatalf("expected invalid service URL error, got %v", err)
+		}
+	})
+
+	t.Run("uploads preserving existing profile fields and deduplicates by CIDv1", func(t *testing.T) {
+		api := &fakeBlueskyAPI{
+			profile: &blueskyapi.ProfileRecord{
+				CID: "bafyexisting",
+				Value: map[string]any{
+					"$type":       blueskyapi.ProfileCollection,
+					"displayName": "Alice",
+					"description": "Hello Bluesky",
+				},
+			},
+		}
+		p := NewBlueskyProvider(api)
+		env := map[string]string{
+			EnvBlueskyIdentifier:  "alice.bsky.social",
+			EnvBlueskyAppPassword: "xxxx-xxxx-xxxx-xxxx",
+			EnvBlueskyServiceURL:  "https://pds.example/",
+		}
+		getenv := func(k string) string { return env[k] }
+		if !p.IsConfigured(getenv) {
+			t.Fatal("expected configured provider")
+		}
+
+		img := &avatar.Image{Event: "set", Key: "pic", Path: "pic.png", Data: []byte("png-avatar"), Tag: "avash:set/pic:abc"}
+		res, err := p.Sync(context.Background(), getenv, img)
+		if err != nil {
+			t.Fatalf("Sync failed: %v", err)
+		}
+		wantCID := ComputeRawCIDv1(img.Data)
+		if !strings.HasPrefix(wantCID, "bafkrei") {
+			t.Fatalf("expected bafkrei prefix for raw CIDv1, got %q", wantCID)
+		}
+		if res.Provider != "bluesky" || res.Status != StatusUploaded || res.ImageID != wantCID {
+			t.Fatalf("unexpected sync result: %+v", res)
+		}
+		if api.serviceURL != "https://pds.example" || api.lastSwapRecord != "bafyexisting" {
+			t.Fatalf("unexpected serviceURL=%q swapRecord=%q", api.serviceURL, api.lastSwapRecord)
+		}
+		if api.lastPutRecord["displayName"] != "Alice" || api.lastPutRecord["description"] != "Hello Bluesky" {
+			t.Fatalf("expected existing profile fields preserved, got %+v", api.lastPutRecord)
+		}
+
+		api.profile = &blueskyapi.ProfileRecord{
+			CID: "bafyafter",
+			Value: map[string]any{
+				"$type": blueskyapi.ProfileCollection,
+				"avatar": map[string]any{
+					"$type": "blob",
+					"ref":   map[string]any{"$link": wantCID},
+				},
+			},
+		}
+		res, err = p.Sync(context.Background(), getenv, img)
+		if err != nil {
+			t.Fatalf("second Sync failed: %v", err)
+		}
+		if res.Status != StatusUnchanged || res.ImageID != wantCID || api.uploadCalls != 1 || api.putCalls != 1 {
+			t.Fatalf("expected unchanged dedup, res=%+v uploads=%d puts=%d", res, api.uploadCalls, api.putCalls)
+		}
+	})
+
+	t.Run("creates profile when missing and converts GIF to PNG", func(t *testing.T) {
+		api := &fakeBlueskyAPI{profile: nil}
+		p := NewBlueskyProvider(api)
+		env := map[string]string{
+			EnvBlueskyIdentifier:  "alice.bsky.social",
+			EnvBlueskyAppPassword: "xxxx-xxxx-xxxx-xxxx",
+		}
+		getenv := func(k string) string { return env[k] }
+
+		src := image.NewPaletted(image.Rect(0, 0, 16, 16), color.Palette{color.RGBA{R: 10, G: 20, B: 30, A: 255}})
+		var gifBuf bytes.Buffer
+		if err := gif.Encode(&gifBuf, src, nil); err != nil {
+			t.Fatal(err)
+		}
+
+		img := &avatar.Image{Event: "set", Key: "anim", Path: "anim.gif", Data: gifBuf.Bytes(), Tag: "avash:set/anim:123"}
+		res, err := p.Sync(context.Background(), getenv, img)
+		if err != nil {
+			t.Fatalf("GIF sync failed: %v", err)
+		}
+		if res.Status != StatusUploaded || api.uploadedMIME != "image/png" || api.lastSwapRecord != "" {
+			t.Fatalf("expected converted PNG upload without swapRecord, res=%+v mime=%q swap=%q", res, api.uploadedMIME, api.lastSwapRecord)
+		}
+	})
 }

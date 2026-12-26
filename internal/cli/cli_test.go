@@ -15,8 +15,10 @@ import (
 	"testing"
 	"time"
 
+	blueskyapi "github.com/gymynnym/avash/internal/api/bluesky"
 	gravatarapi "github.com/gymynnym/avash/internal/api/gravatar"
 	"github.com/gymynnym/avash/internal/avatar"
+	"github.com/gymynnym/avash/internal/provider"
 )
 
 type stubGravatarAPI struct {
@@ -44,6 +46,50 @@ func (s *stubGravatarAPI) SelectAvatar(_ context.Context, _, imageID, _ string) 
 
 func (s *stubGravatarAPI) UpdateAvatarMetadata(_ context.Context, _, _, altText string) error {
 	s.taggedAlt = altText
+	return nil
+}
+
+type stubBlueskyAPI struct {
+	profile  *blueskyapi.ProfileRecord
+	uploaded int
+}
+
+func (s *stubBlueskyAPI) CreateSession(_ context.Context, serviceURL, identifier, _ string) (*blueskyapi.Session, error) {
+	return &blueskyapi.Session{
+		DID:       "did:plc:stub",
+		Handle:    identifier,
+		AccessJWT: "jwt-stub",
+		PDSURL:    serviceURL,
+	}, nil
+}
+
+func (s *stubBlueskyAPI) GetProfileRecord(_ context.Context, _ *blueskyapi.Session) (*blueskyapi.ProfileRecord, error) {
+	return s.profile, nil
+}
+
+func (s *stubBlueskyAPI) UploadBlob(_ context.Context, _ *blueskyapi.Session, mimeType string, data []byte) (*blueskyapi.Blob, error) {
+	s.uploaded++
+	return &blueskyapi.Blob{
+		Type:     "blob",
+		Ref:      blueskyapi.BlobRef{Link: provider.ComputeRawCIDv1(data)},
+		MimeType: mimeType,
+		Size:     int64(len(data)),
+	}, nil
+}
+
+func (s *stubBlueskyAPI) PutProfileRecord(_ context.Context, _ *blueskyapi.Session, record map[string]any, _ string) error {
+	if blob, ok := record["avatar"].(*blueskyapi.Blob); ok {
+		s.profile = &blueskyapi.ProfileRecord{
+			CID: "bafyupdated",
+			Value: map[string]any{
+				"$type": blueskyapi.ProfileCollection,
+				"avatar": map[string]any{
+					"$type": "blob",
+					"ref":   map[string]any{"$link": blob.Ref.Link},
+				},
+			},
+		}
+	}
 	return nil
 }
 
@@ -537,6 +583,46 @@ func TestSetCommand(t *testing.T) {
 			Getenv: func(k string) string { return env[k] },
 		}); err == nil || !strings.Contains(err.Error(), "missing required avatar image path") {
 			t.Fatalf("expected missing image path error, got %v", err)
+		}
+	})
+
+	t.Run("syncs gravatar and bluesky concurrently and auto-detects bluesky only", func(t *testing.T) {
+		gAPI := &stubGravatarAPI{}
+		bAPI := &stubBlueskyAPI{}
+		bothEnv := map[string]string{
+			EnvGravatarAccessToken:         "secret-token",
+			EnvGravatarEmail:               "user@example.com",
+			provider.EnvBlueskyIdentifier:  "alice.bsky.social",
+			provider.EnvBlueskyAppPassword: "xxxx-xxxx-xxxx-xxxx",
+		}
+		var stdout bytes.Buffer
+		opts := Options{
+			Stdout:      &stdout,
+			Stderr:      &bytes.Buffer{},
+			Getenv:      func(k string) string { return bothEnv[k] },
+			GravatarAPI: gAPI,
+			BlueskyAPI:  bAPI,
+		}
+		if err := Execute(context.Background(), []string{"set", imgPath, "-t", "gravatar,bluesky"}, opts); err != nil {
+			t.Fatalf("multi-target set failed: %v", err)
+		}
+		if gAPI.uploaded != 1 || bAPI.uploaded != 1 ||
+			!strings.Contains(stdout.String(), "[gravatar]: uploaded and activated") ||
+			!strings.Contains(stdout.String(), "[bluesky]: uploaded and activated") {
+			t.Fatalf("unexpected multi-target output=%q gUploads=%d bUploads=%d", stdout.String(), gAPI.uploaded, bAPI.uploaded)
+		}
+
+		stdout.Reset()
+		blueskyOnlyEnv := map[string]string{
+			provider.EnvBlueskyIdentifier:  "alice.bsky.social",
+			provider.EnvBlueskyAppPassword: "xxxx-xxxx-xxxx-xxxx",
+		}
+		opts.Getenv = func(k string) string { return blueskyOnlyEnv[k] }
+		if err := Execute(context.Background(), []string{"set", imgPath}, opts); err != nil {
+			t.Fatalf("bluesky-only auto-detect set failed: %v", err)
+		}
+		if gAPI.uploaded != 1 || bAPI.uploaded != 1 || !strings.Contains(stdout.String(), "[bluesky]: avatar is already active") {
+			t.Fatalf("expected bluesky unchanged without gravatar upload, output=%q gUploads=%d bUploads=%d", stdout.String(), gAPI.uploaded, bAPI.uploaded)
 		}
 	})
 }

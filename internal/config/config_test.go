@@ -9,7 +9,7 @@ func TestParseValidConfigAndImplicitEnabledFlags(t *testing.T) {
 	input := `
 timezone = "Asia/Seoul"
 default_avatar = "default.png"
-targets = ["Gravatar"]
+targets = ["Gravatar", "Bluesky"]
 
 [generate]
 base = "base.png"
@@ -43,8 +43,8 @@ allowed = ["spring", "winter"]
 	if cfg.DefaultAvatar != "default.png" {
 		t.Errorf("expected default_avatar default.png, got %q", cfg.DefaultAvatar)
 	}
-	if !cfg.HasTargets() || len(cfg.Targets) != 1 || cfg.Targets[0] != TargetGravatar {
-		t.Errorf("expected normalized targets [gravatar], got defined=%v targets=%v", cfg.HasTargets(), cfg.Targets)
+	if !cfg.HasTargets() || len(cfg.Targets) != 2 || cfg.Targets[0] != TargetGravatar || cfg.Targets[1] != TargetBluesky {
+		t.Errorf("expected normalized targets [gravatar bluesky], got defined=%v targets=%v", cfg.HasTargets(), cfg.Targets)
 	}
 	if cfg.Generate.Base != "base.png" || cfg.Generate.OverlayDir != "./overlays" {
 		t.Errorf("unexpected generate config: %+v", cfg.Generate)

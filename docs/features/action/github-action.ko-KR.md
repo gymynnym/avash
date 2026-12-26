@@ -6,10 +6,15 @@
 
 ## 입력값
 
+업데이트할 [provider](../providers/_index.ko-KR.md)에 해당하는 인증 입력값을 전달한다.
+
 | 입력값 | 필수 여부 | 기본값 | 설명 |
 | --- | --- | --- | --- |
-| `access-token` | 예 | | GitHub Secrets에 저장한 Gravatar OAuth2 액세스 토큰. |
-| `email` | 예 | | Gravatar 계정 이메일 주소(내부에서 자동으로 SHA-256 해시 변환). |
+| `gravatar-access-token` | 아니요 | | GitHub Secrets에 저장한 Gravatar OAuth2 액세스 토큰(`GRAVATAR_ACCESS_TOKEN`). |
+| `gravatar-email` | 아니요 | | Gravatar 계정 이메일 주소(`GRAVATAR_EMAIL`). |
+| `bluesky-identifier` | 아니요 | | Bluesky 핸들 또는 DID(`BLUESKY_IDENTIFIER`). |
+| `bluesky-app-password` | 아니요 | | GitHub Secrets에 저장한 Bluesky App Password(`BLUESKY_APP_PASSWORD`). |
+| `bluesky-service-url` | 아니요 | `https://bsky.social` | 자체 호스팅 Bluesky PDS 서비스 URL(`BLUESKY_SERVICE_URL`). |
 | `config` | 아니요 | `avash.toml` | TOML 설정 파일 경로. |
 | `avatar-dir` | 아니요 | `./avatars` | 아바타 이미지 디렉토리 경로. |
 | `targets` | 아니요 | `""` | 쉼표로 구분한 대상 provider 목록(`avash.toml`의 `targets`를 재정의). |
@@ -30,10 +35,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-      - uses: gymynnym/avash@v0.1.1
+      - uses: gymynnym/avash@v0.2.0
         with:
-          access-token: ${{ secrets.GRAVATAR_ACCESS_TOKEN }}
-          email: ${{ secrets.GRAVATAR_EMAIL }}
+          gravatar-access-token: ${{ secrets.GRAVATAR_ACCESS_TOKEN }}
+          gravatar-email: ${{ secrets.GRAVATAR_EMAIL }}
+          bluesky-identifier: ${{ secrets.BLUESKY_IDENTIFIER }}
+          bluesky-app-password: ${{ secrets.BLUESKY_APP_PASSWORD }}
           config: avash.toml
           avatar-dir: ./avatars
 ```

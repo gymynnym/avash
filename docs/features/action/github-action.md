@@ -6,10 +6,15 @@ The repository root [action.yml](../../../action.yml) defines a composite GitHub
 
 ## Inputs
 
+Provide credentials for the [providers](../providers/_index.md) you want to update.
+
 | Input | Required | Default | Description |
 | --- | --- | --- | --- |
-| `access-token` | Yes | | Gravatar OAuth2 access token stored in GitHub Secrets. |
-| `email` | Yes | | Gravatar account email address (hashed automatically with SHA-256). |
+| `gravatar-access-token` | No | | Gravatar OAuth2 access token stored in GitHub Secrets (`GRAVATAR_ACCESS_TOKEN`). |
+| `gravatar-email` | No | | Gravatar account email address (`GRAVATAR_EMAIL`). |
+| `bluesky-identifier` | No | | Bluesky handle or DID (`BLUESKY_IDENTIFIER`). |
+| `bluesky-app-password` | No | | Bluesky App Password stored in GitHub Secrets (`BLUESKY_APP_PASSWORD`). |
+| `bluesky-service-url` | No | `https://bsky.social` | Optional Bluesky PDS service URL (`BLUESKY_SERVICE_URL`). |
 | `config` | No | `avash.toml` | Path to the TOML configuration file. |
 | `avatar-dir` | No | `./avatars` | Path to the directory containing avatar images. |
 | `targets` | No | `""` | Comma-separated target providers (overrides `targets` in `avash.toml`). |
@@ -30,10 +35,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-      - uses: gymynnym/avash@v0.1.1
+      - uses: gymynnym/avash@v0.2.0
         with:
-          access-token: ${{ secrets.GRAVATAR_ACCESS_TOKEN }}
-          email: ${{ secrets.GRAVATAR_EMAIL }}
+          gravatar-access-token: ${{ secrets.GRAVATAR_ACCESS_TOKEN }}
+          gravatar-email: ${{ secrets.GRAVATAR_EMAIL }}
+          bluesky-identifier: ${{ secrets.BLUESKY_IDENTIFIER }}
+          bluesky-app-password: ${{ secrets.BLUESKY_APP_PASSWORD }}
           config: avash.toml
           avatar-dir: ./avatars
 ```

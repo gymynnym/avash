@@ -7,6 +7,7 @@ import (
 	"os"
 	"time"
 
+	blueskyapi "github.com/gymynnym/avash/internal/api/bluesky"
 	gravatarapi "github.com/gymynnym/avash/internal/api/gravatar"
 	holidayapi "github.com/gymynnym/avash/internal/api/holiday"
 	"github.com/gymynnym/avash/internal/api/openmeteo"
@@ -28,6 +29,7 @@ type Options struct {
 	Getenv          func(string) string
 	Now             func() time.Time
 	GravatarAPI     gravatar.API
+	BlueskyAPI      provider.BlueskyAPI
 	Providers       []provider.Provider
 	OAuthAPI        OAuthAPI
 	WeatherProvider event.WeatherProvider
@@ -44,6 +46,7 @@ func DefaultOptions(version string) Options {
 		Getenv:          os.Getenv,
 		Now:             time.Now,
 		GravatarAPI:     gravatarClient,
+		BlueskyAPI:      blueskyapi.NewClient(),
 		OAuthAPI:        gravatarClient,
 		WeatherProvider: openmeteo.NewClient(),
 		HolidayProvider: holidayapi.NewClient(),
@@ -105,6 +108,9 @@ func normalizeOptions(opts Options) Options {
 		if opts.OAuthAPI == nil {
 			opts.OAuthAPI = client
 		}
+	}
+	if opts.BlueskyAPI == nil {
+		opts.BlueskyAPI = blueskyapi.NewClient()
 	}
 	if opts.WeatherProvider == nil {
 		opts.WeatherProvider = openmeteo.NewClient()

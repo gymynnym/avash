@@ -2,12 +2,13 @@
 
 [🇺🇸 English](ARCHITECTURE.md) / [🇰🇷 &#xD55C;&#xAD6D;&#xC5B4;](ARCHITECTURE.ko-KR.md)
 
-`avash` is a Go CLI program and composite GitHub Action that evaluates event rules and synchronizes the active Gravatar avatar.
+`avash` is a Go CLI program and composite GitHub Action that evaluates event rules and synchronizes the active avatar across configured providers.
 
 ## Directory Structure
 
 - `cmd/avash/`: CLI executable entrypoint
 - `internal/`: Private application packages
+  - `api/bluesky/`: Bluesky AT Protocol XRPC HTTP client
   - `api/gravatar/`: Gravatar REST API v3 and WordPress.com OAuth2 HTTP client
   - `api/holiday/`: Nager.Date public holiday API client
   - `api/openmeteo/`: Open-Meteo current weather API client
@@ -35,6 +36,7 @@ Each documentation folder's `_index.md` serves strictly as an entry index, conta
 | [CLI](features/cli/_index.md) | Runs event-driven updates (`run`), direct image updates (`set`), transparent overlay compositing (`generate`), and one-time OAuth2 token issuance (`auth`). |
 | [Configuration](features/config/_index.md) | Defines the `avash.toml` schema and avatar image directory conventions. |
 | [Events](features/events/_index.md) | Evaluates weather, holiday, weekday, date, season, and random events in priority order. |
+| [Providers](features/providers/_index.md) | Synchronizes avatars to supported target providers (`gravatar`, `bluesky`) with duplicate-upload prevention. |
 | [GitHub Action](features/action/_index.md) | Automates scheduled avatar shifts in GitHub Actions workflows. |
 
 ## Development
