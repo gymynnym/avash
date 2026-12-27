@@ -6,7 +6,7 @@
 
 ## Required Environment Variables
 
-Required environment variables depend on the selected target providers. See [Providers](../providers/_index.md) for per-provider credentials ([Gravatar](../providers/gravatar.md), [Bluesky](../providers/bluesky.md)).
+Required environment variables depend on the selected target providers. See [Providers](../providers/_index.md) for per-provider credentials ([Gravatar](../providers/gravatar.md), [Bluesky](../providers/bluesky.md), [Slack](../providers/slack.md)).
 
 ## Flags
 

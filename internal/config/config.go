@@ -24,10 +24,11 @@ const (
 
 	TargetGravatar = "gravatar"
 	TargetBluesky  = "bluesky"
+	TargetSlack    = "slack"
 )
 
 var (
-	ValidTargets  = []string{TargetGravatar, TargetBluesky}
+	ValidTargets  = []string{TargetGravatar, TargetBluesky, TargetSlack}
 	ValidEvents   = []string{EventWeather, EventHoliday, EventWeekday, EventDate, EventSeason, EventRandom}
 	ValidWeathers = []string{"clear", "cloudy", "rain", "snow"}
 	ValidWeekdays = []string{"sun", "mon", "tue", "wed", "thu", "fri", "sat"}

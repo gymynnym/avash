@@ -17,6 +17,7 @@ import (
 
 	blueskyapi "github.com/gymynnym/avash/internal/api/bluesky"
 	gravatarapi "github.com/gymynnym/avash/internal/api/gravatar"
+	slackapi "github.com/gymynnym/avash/internal/api/slack"
 	"github.com/gymynnym/avash/internal/avatar"
 	"github.com/gymynnym/avash/internal/provider"
 )
@@ -91,6 +92,15 @@ func (s *stubBlueskyAPI) PutProfileRecord(_ context.Context, _ *blueskyapi.Sessi
 		}
 	}
 	return nil
+}
+
+type stubSlackAPI struct {
+	uploaded int
+}
+
+func (s *stubSlackAPI) SetPhoto(_ context.Context, _, _, _ string, _ []byte) (*slackapi.SetPhotoProfile, error) {
+	s.uploaded++
+	return &slackapi.SetPhotoProfile{AvatarHash: "slack-hash-1"}, nil
 }
 
 type stubOAuthAPI struct {
@@ -586,30 +596,34 @@ func TestSetCommand(t *testing.T) {
 		}
 	})
 
-	t.Run("syncs gravatar and bluesky concurrently and auto-detects bluesky only", func(t *testing.T) {
+	t.Run("syncs gravatar, bluesky, and slack concurrently and auto-detects single configured target", func(t *testing.T) {
 		gAPI := &stubGravatarAPI{}
 		bAPI := &stubBlueskyAPI{}
-		bothEnv := map[string]string{
+		sAPI := &stubSlackAPI{}
+		allEnv := map[string]string{
 			EnvGravatarAccessToken:         "secret-token",
 			EnvGravatarEmail:               "user@example.com",
 			provider.EnvBlueskyIdentifier:  "alice.bsky.social",
 			provider.EnvBlueskyAppPassword: "xxxx-xxxx-xxxx-xxxx",
+			provider.EnvSlackUserToken:     "slack-user-token",
 		}
 		var stdout bytes.Buffer
 		opts := Options{
 			Stdout:      &stdout,
 			Stderr:      &bytes.Buffer{},
-			Getenv:      func(k string) string { return bothEnv[k] },
+			Getenv:      func(k string) string { return allEnv[k] },
 			GravatarAPI: gAPI,
 			BlueskyAPI:  bAPI,
+			SlackAPI:    sAPI,
 		}
-		if err := Execute(context.Background(), []string{"set", imgPath, "-t", "gravatar,bluesky"}, opts); err != nil {
+		if err := Execute(context.Background(), []string{"set", imgPath, "-t", "gravatar,bluesky,slack"}, opts); err != nil {
 			t.Fatalf("multi-target set failed: %v", err)
 		}
-		if gAPI.uploaded != 1 || bAPI.uploaded != 1 ||
+		if gAPI.uploaded != 1 || bAPI.uploaded != 1 || sAPI.uploaded != 1 ||
 			!strings.Contains(stdout.String(), "[gravatar]: uploaded and activated") ||
-			!strings.Contains(stdout.String(), "[bluesky]: uploaded and activated") {
-			t.Fatalf("unexpected multi-target output=%q gUploads=%d bUploads=%d", stdout.String(), gAPI.uploaded, bAPI.uploaded)
+			!strings.Contains(stdout.String(), "[bluesky]: uploaded and activated") ||
+			!strings.Contains(stdout.String(), "[slack]: uploaded and activated") {
+			t.Fatalf("unexpected multi-target output=%q gUploads=%d bUploads=%d sUploads=%d", stdout.String(), gAPI.uploaded, bAPI.uploaded, sAPI.uploaded)
 		}
 
 		stdout.Reset()
@@ -621,8 +635,20 @@ func TestSetCommand(t *testing.T) {
 		if err := Execute(context.Background(), []string{"set", imgPath}, opts); err != nil {
 			t.Fatalf("bluesky-only auto-detect set failed: %v", err)
 		}
-		if gAPI.uploaded != 1 || bAPI.uploaded != 1 || !strings.Contains(stdout.String(), "[bluesky]: avatar is already active") {
-			t.Fatalf("expected bluesky unchanged without gravatar upload, output=%q gUploads=%d bUploads=%d", stdout.String(), gAPI.uploaded, bAPI.uploaded)
+		if gAPI.uploaded != 1 || bAPI.uploaded != 1 || sAPI.uploaded != 1 || !strings.Contains(stdout.String(), "[bluesky]: avatar is already active") {
+			t.Fatalf("expected bluesky unchanged without other uploads, output=%q gUploads=%d bUploads=%d sUploads=%d", stdout.String(), gAPI.uploaded, bAPI.uploaded, sAPI.uploaded)
+		}
+
+		stdout.Reset()
+		slackOnlyEnv := map[string]string{
+			provider.EnvSlackUserToken: "slack-user-token",
+		}
+		opts.Getenv = func(k string) string { return slackOnlyEnv[k] }
+		if err := Execute(context.Background(), []string{"set", imgPath}, opts); err != nil {
+			t.Fatalf("slack-only auto-detect set failed: %v", err)
+		}
+		if gAPI.uploaded != 1 || bAPI.uploaded != 1 || sAPI.uploaded != 2 || !strings.Contains(stdout.String(), "[slack]: uploaded and activated") {
+			t.Fatalf("expected slack upload without other uploads, output=%q gUploads=%d bUploads=%d sUploads=%d", stdout.String(), gAPI.uploaded, bAPI.uploaded, sAPI.uploaded)
 		}
 	})
 }

@@ -19,6 +19,9 @@ inputs:
   bluesky-service-url:
     description: Optional Bluesky PDS service URL (defaults to https://bsky.social)
     required: false
+  slack-user-token:
+    description: Slack User OAuth Token with users.profile:write scope
+    required: false
   config:
     description: Path to the avash TOML configuration file
     required: false
@@ -52,6 +55,7 @@ runs:
         BLUESKY_IDENTIFIER: ${{ inputs.bluesky-identifier }}
         BLUESKY_APP_PASSWORD: ${{ inputs.bluesky-app-password }}
         BLUESKY_SERVICE_URL: ${{ inputs.bluesky-service-url }}
+        SLACK_USER_TOKEN: ${{ inputs.slack-user-token }}
         AVASH_CONFIG: ${{ inputs.config }}
         AVASH_AVATAR_DIR: ${{ inputs.avatar-dir }}
         AVASH_TARGETS: ${{ inputs.targets }}

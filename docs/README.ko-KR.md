@@ -21,13 +21,13 @@
 
 ## 개요
 
-`avash`(`(ava)tar + (sh)ifter`)는 설정한 이벤트에 따라 지원하는 provider([Gravatar](features/providers/gravatar.ko-KR.md), [Bluesky](features/providers/bluesky.ko-KR.md))의 아바타를 자동으로 전환하는 Go CLI 프로그램 및 GitHub Action입니다.
+`avash`(`(ava)tar + (sh)ifter`)는 설정한 이벤트에 따라 지원하는 provider([Gravatar](features/providers/gravatar.ko-KR.md), [Bluesky](features/providers/bluesky.ko-KR.md), [Slack](features/providers/slack.ko-KR.md))의 아바타를 자동으로 전환하는 Go CLI 프로그램 및 GitHub Action입니다.
 
 - [**단일 TOML 설정**](features/config/toml.ko-KR.md): 하나의 파일에서 이벤트 활성화, 우선순위, 대상 provider, 허용 조건을 관리합니다.
 - [**동시 정보 수집**](features/events/priority.ko-KR.md): 우선순위 평가 전에 날씨와 공휴일 같은 외부 데이터를 고루틴으로 동시에 불러옵니다.
 - [**다중 provider 동기화**](features/providers/_index.ko-KR.md): 선택한 대상 provider를 병렬로 업데이트하며 provider별 중복 업로드를 방지합니다.
 - [**아바타 자동 생성**](features/cli/generate.ko-KR.md): 기본 아바타 이미지 위에 `--overlay-dir`의 투명 오버레이 이미지를 합성해 현재 설정에 필요한 `./avatars` 이미지를 일괄 생성합니다.
-- [**단일 명령 직접 적용**](features/cli/set.ko-KR.md): 이벤트 설정 없이 지정한 이미지 한 장을 선택한 대상에 즉시 반영합니다(`avash set new-avatar.png -t gravatar,bluesky`).
+- [**단일 명령 직접 적용**](features/cli/set.ko-KR.md): 이벤트 설정 없이 지정한 이미지 한 장을 선택한 대상에 즉시 반영합니다(`avash set new-avatar.png -t gravatar,bluesky,slack`).
 
 ## 설치
 
@@ -70,6 +70,15 @@ avash auth
 
 </details>
 
+<details>
+<summary><strong>Slack</strong></summary>
+
+[Slack API Apps](https://api.slack.com/apps)에서 `users.profile:write` User Token Scope로 앱을 생성해 워크스페이스에 설치한 뒤 **OAuth & Permissions**에서 **User OAuth Token**(`xoxp-...`)을 복사합니다.
+
+![Slack 앱 권한 검토 화면](screenshots/slack-app-permissions.png)
+
+</details>
+
 ### 2. `avash.toml`과 [`./avatars`](features/config/avatars.ko-KR.md) 준비
 
 `avash.toml`([예시](../examples/avash.toml))을 작성하고 이미지를 배치합니다(필요하면 [`avash generate`](features/cli/generate.ko-KR.md)로 오버레이를 합성합니다).
@@ -106,10 +115,11 @@ GRAVATAR_ACCESS_TOKEN=... \
 GRAVATAR_EMAIL=you@example.com \
 BLUESKY_IDENTIFIER=you.bsky.social \
 BLUESKY_APP_PASSWORD=... \
+SLACK_USER_TOKEN=... \
 avash run -c avash.toml -d ./avatars
 
 # 이벤트 없이 단일 이미지 바로 적용
-avash set new-avatar.png -t gravatar,bluesky
+avash set new-avatar.png -t gravatar,bluesky,slack
 ```
 
 ## GitHub Action
@@ -129,12 +139,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-      - uses: gymynnym/avash@v0.2.0
+      - uses: gymynnym/avash@v0.2.1
         with:
           gravatar-access-token: ${{ secrets.GRAVATAR_ACCESS_TOKEN }}
           gravatar-email: ${{ secrets.GRAVATAR_EMAIL }}
           bluesky-identifier: ${{ secrets.BLUESKY_IDENTIFIER }}
           bluesky-app-password: ${{ secrets.BLUESKY_APP_PASSWORD }}
+          slack-user-token: ${{ secrets.SLACK_USER_TOKEN }}
           config: avash.toml
           avatar-dir: ./avatars
 ```

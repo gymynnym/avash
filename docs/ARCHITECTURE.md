@@ -12,6 +12,7 @@
   - `api/gravatar/`: Gravatar REST API v3 and WordPress.com OAuth2 HTTP client
   - `api/holiday/`: Nager.Date public holiday API client
   - `api/openmeteo/`: Open-Meteo current weather API client
+  - `api/slack/`: Slack Web API (`users.setPhoto`) HTTP client
   - `avatar/`: Avatar image file resolution and SHA-256 fingerprint tagging
   - `cli/`: Subcommand parsing (`run`, `set`, `generate`, `auth`), target resolution, and execution flow
   - `config/`: Single TOML loader, normalization, and schema validation
@@ -36,7 +37,7 @@ Each documentation folder's `_index.md` serves strictly as an entry index, conta
 | [CLI](features/cli/_index.md) | Runs event-driven updates (`run`), direct image updates (`set`), transparent overlay compositing (`generate`), and one-time OAuth2 token issuance (`auth`). |
 | [Configuration](features/config/_index.md) | Defines the `avash.toml` schema and avatar image directory conventions. |
 | [Events](features/events/_index.md) | Evaluates weather, holiday, weekday, date, season, and random events in priority order. |
-| [Providers](features/providers/_index.md) | Synchronizes avatars to supported target providers (`gravatar`, `bluesky`) with duplicate-upload prevention. |
+| [Providers](features/providers/_index.md) | Synchronizes avatars to supported target providers (`gravatar`, `bluesky`, `slack`). |
 | [GitHub Action](features/action/_index.md) | Automates scheduled avatar shifts in GitHub Actions workflows. |
 
 ## Development

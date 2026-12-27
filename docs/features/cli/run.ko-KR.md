@@ -6,7 +6,7 @@
 
 ## 필요 환경변수
 
-필요한 환경변수는 선택된 대상 provider에 따라 달라진다. [Providers](../providers/_index.ko-KR.md)([Gravatar](../providers/gravatar.ko-KR.md), [Bluesky](../providers/bluesky.ko-KR.md)) 문서를 참고한다.
+필요한 환경변수는 선택된 대상 provider에 따라 달라진다. [Providers](../providers/_index.ko-KR.md)([Gravatar](../providers/gravatar.ko-KR.md), [Bluesky](../providers/bluesky.ko-KR.md), [Slack](../providers/slack.ko-KR.md)) 문서를 참고한다.
 
 ## 플래그
 

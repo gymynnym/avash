@@ -11,6 +11,7 @@ import (
 	gravatarapi "github.com/gymynnym/avash/internal/api/gravatar"
 	holidayapi "github.com/gymynnym/avash/internal/api/holiday"
 	"github.com/gymynnym/avash/internal/api/openmeteo"
+	slackapi "github.com/gymynnym/avash/internal/api/slack"
 	"github.com/gymynnym/avash/internal/event"
 	"github.com/gymynnym/avash/internal/gravatar"
 	"github.com/gymynnym/avash/internal/provider"
@@ -30,6 +31,7 @@ type Options struct {
 	Now             func() time.Time
 	GravatarAPI     gravatar.API
 	BlueskyAPI      provider.BlueskyAPI
+	SlackAPI        provider.SlackAPI
 	Providers       []provider.Provider
 	OAuthAPI        OAuthAPI
 	WeatherProvider event.WeatherProvider
@@ -47,6 +49,7 @@ func DefaultOptions(version string) Options {
 		Now:             time.Now,
 		GravatarAPI:     gravatarClient,
 		BlueskyAPI:      blueskyapi.NewClient(),
+		SlackAPI:        slackapi.NewClient(),
 		OAuthAPI:        gravatarClient,
 		WeatherProvider: openmeteo.NewClient(),
 		HolidayProvider: holidayapi.NewClient(),
@@ -111,6 +114,9 @@ func normalizeOptions(opts Options) Options {
 	}
 	if opts.BlueskyAPI == nil {
 		opts.BlueskyAPI = blueskyapi.NewClient()
+	}
+	if opts.SlackAPI == nil {
+		opts.SlackAPI = slackapi.NewClient()
 	}
 	if opts.WeatherProvider == nil {
 		opts.WeatherProvider = openmeteo.NewClient()

@@ -7,12 +7,14 @@ import (
 	"image"
 	"image/color"
 	"image/gif"
+	"image/png"
 	"strings"
 	"testing"
 	"time"
 
 	blueskyapi "github.com/gymynnym/avash/internal/api/bluesky"
 	gravatarapi "github.com/gymynnym/avash/internal/api/gravatar"
+	slackapi "github.com/gymynnym/avash/internal/api/slack"
 	"github.com/gymynnym/avash/internal/avatar"
 )
 
@@ -353,6 +355,98 @@ func TestBlueskyProvider(t *testing.T) {
 		}
 		if res.Status != StatusUploaded || api.uploadedMIME != "image/png" || api.lastSwapRecord != "" {
 			t.Fatalf("expected converted PNG upload without swapRecord, res=%+v mime=%q swap=%q", res, api.uploadedMIME, api.lastSwapRecord)
+		}
+	})
+}
+
+type fakeSlackAPI struct {
+	calls           int
+	lastToken       string
+	lastFilename    string
+	lastContentType string
+	lastData        []byte
+	avatarHash      string
+}
+
+func (f *fakeSlackAPI) SetPhoto(_ context.Context, userToken, filename, contentType string, data []byte) (*slackapi.SetPhotoProfile, error) {
+	f.calls++
+	f.lastToken = userToken
+	f.lastFilename = filename
+	f.lastContentType = contentType
+	f.lastData = append([]byte(nil), data...)
+	hash := f.avatarHash
+	if hash == "" {
+		hash = "slackhash123"
+	}
+	return &slackapi.SetPhotoProfile{AvatarHash: hash}, nil
+}
+
+func TestSlackProvider(t *testing.T) {
+	t.Run("validates user token and rejects bot token", func(t *testing.T) {
+		p := NewSlackProvider(&fakeSlackAPI{})
+		emptyEnv := func(string) string { return "" }
+		if p.IsConfigured(emptyEnv) {
+			t.Fatal("expected unconfigured with empty env")
+		}
+		if err := p.ValidateEnv(emptyEnv); err == nil || !strings.Contains(err.Error(), EnvSlackUserToken) {
+			t.Fatalf("expected missing env error, got %v", err)
+		}
+
+		botEnv := map[string]string{EnvSlackUserToken: "xoxb-bot-token"}
+		if err := p.ValidateEnv(func(k string) string { return botEnv[k] }); err == nil || !strings.Contains(err.Error(), "bot tokens") {
+			t.Fatalf("expected bot token error, got %v", err)
+		}
+	})
+
+	t.Run("uploads PNG and GIF directly and converts unsupported formats to PNG", func(t *testing.T) {
+		api := &fakeSlackAPI{avatarHash: "abc123def456"}
+		p := NewSlackProvider(api)
+		env := map[string]string{EnvSlackUserToken: "slack-user-token"}
+		getenv := func(k string) string { return env[k] }
+		if !p.IsConfigured(getenv) {
+			t.Fatal("expected configured provider")
+		}
+
+		pngImg := &avatar.Image{Event: "set", Key: "pic", Path: "avatars/pic.png", Data: []byte("png-avatar"), Tag: "avash:set/pic:abc"}
+		res, err := p.Sync(context.Background(), getenv, pngImg)
+		if err != nil {
+			t.Fatalf("PNG sync failed: %v", err)
+		}
+		if res.Provider != "slack" || res.Status != StatusUploaded || res.ImageID != "abc123def456" {
+			t.Fatalf("unexpected sync result: %+v", res)
+		}
+		if api.lastToken != "slack-user-token" || api.lastFilename != "pic.png" || api.lastContentType != "image/png" || string(api.lastData) != "png-avatar" {
+			t.Fatalf("unexpected PNG upload: token=%q file=%q mime=%q data=%q", api.lastToken, api.lastFilename, api.lastContentType, string(api.lastData))
+		}
+
+		gifImg := &avatar.Image{Event: "set", Key: "anim", Path: "avatars/anim.gif", Data: []byte("gif-avatar"), Tag: "avash:set/anim:123"}
+		if _, err := p.Sync(context.Background(), getenv, gifImg); err != nil {
+			t.Fatalf("GIF sync failed: %v", err)
+		}
+		if api.lastFilename != "anim.gif" || api.lastContentType != "image/gif" {
+			t.Fatalf("expected GIF passthrough, got file=%q mime=%q", api.lastFilename, api.lastContentType)
+		}
+
+		src := image.NewRGBA(image.Rect(0, 0, 8, 8))
+		src.Set(0, 0, color.RGBA{R: 255, G: 0, B: 0, A: 255})
+		var encoded bytes.Buffer
+		if err := png.Encode(&encoded, src); err != nil {
+			t.Fatal(err)
+		}
+		webpNamed := &avatar.Image{Event: "set", Key: "modern", Path: "avatars/modern.webp", Data: encoded.Bytes(), Tag: "avash:set/modern:789"}
+		if _, err := p.Sync(context.Background(), getenv, webpNamed); err != nil {
+			t.Fatalf("WebP conversion sync failed: %v", err)
+		}
+		if api.lastFilename != "modern.png" || api.lastContentType != "image/png" {
+			t.Fatalf("expected converted PNG upload, got file=%q mime=%q", api.lastFilename, api.lastContentType)
+		}
+		if _, err := png.Decode(bytes.NewReader(api.lastData)); err != nil {
+			t.Fatalf("expected valid encoded PNG payload, got err=%v", err)
+		}
+
+		badWebp := &avatar.Image{Event: "set", Key: "broken", Path: "broken.webp", Data: []byte("not-an-image"), Tag: "avash:set/broken:000"}
+		if _, err := p.Sync(context.Background(), getenv, badWebp); err == nil || !strings.Contains(err.Error(), "failed to decode") {
+			t.Fatalf("expected decode error for invalid webp, got %v", err)
 		}
 	})
 }

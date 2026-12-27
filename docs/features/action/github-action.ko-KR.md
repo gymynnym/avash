@@ -15,6 +15,7 @@
 | `bluesky-identifier` | 아니요 | | Bluesky 핸들 또는 DID(`BLUESKY_IDENTIFIER`). |
 | `bluesky-app-password` | 아니요 | | GitHub Secrets에 저장한 Bluesky App Password(`BLUESKY_APP_PASSWORD`). |
 | `bluesky-service-url` | 아니요 | `https://bsky.social` | 자체 호스팅 Bluesky PDS 서비스 URL(`BLUESKY_SERVICE_URL`). |
+| `slack-user-token` | 아니요 | | GitHub Secrets에 저장한 `users.profile:write` 권한 Slack User OAuth Token(`SLACK_USER_TOKEN`). |
 | `config` | 아니요 | `avash.toml` | TOML 설정 파일 경로. |
 | `avatar-dir` | 아니요 | `./avatars` | 아바타 이미지 디렉토리 경로. |
 | `targets` | 아니요 | `""` | 쉼표로 구분한 대상 provider 목록(`avash.toml`의 `targets`를 재정의). |
@@ -35,12 +36,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-      - uses: gymynnym/avash@v0.2.0
+      - uses: gymynnym/avash@v0.2.1
         with:
           gravatar-access-token: ${{ secrets.GRAVATAR_ACCESS_TOKEN }}
           gravatar-email: ${{ secrets.GRAVATAR_EMAIL }}
           bluesky-identifier: ${{ secrets.BLUESKY_IDENTIFIER }}
           bluesky-app-password: ${{ secrets.BLUESKY_APP_PASSWORD }}
+          slack-user-token: ${{ secrets.SLACK_USER_TOKEN }}
           config: avash.toml
           avatar-dir: ./avatars
 ```

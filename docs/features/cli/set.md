@@ -21,7 +21,7 @@ GRAVATAR_EMAIL=you@example.com \
 avash set new-avatar.png
 
 # Explicitly select targets on the command line (flags may appear before or after the path)
-avash set new-avatar.png -t gravatar,bluesky
+avash set new-avatar.png -t gravatar,bluesky,slack
 
 # Use targets defined in avash.toml
 avash set -c avash.toml new-avatar.png
