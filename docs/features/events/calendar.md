@@ -15,6 +15,16 @@ timezone = "Asia/Seoul"
 - Keys: `sun`, `mon`, `tue`, `wed`, `thu`, `fri`, `sat`.
 - When `allowed` is omitted, every weekday is eligible.
 
+## Month
+
+```toml
+[event.month]
+allowed = ["jan", "dec"]
+timezone = "Asia/Seoul"
+```
+
+The keys from January through December are `jan`, `feb`, `mar`, `apr`, `may`, `jun`, `jul`, `aug`, `sep`, `oct`, `nov`, `dec`. Omit `allowed` to accept every month.
+
 ## Date
 
 ```toml

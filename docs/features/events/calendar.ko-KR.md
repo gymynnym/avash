@@ -15,6 +15,16 @@ timezone = "Asia/Seoul"
 - 지원 키: `sun`, `mon`, `tue`, `wed`, `thu`, `fri`, `sat`.
 - `allowed`를 생략하면 모든 요일을 허용한다.
 
+## 월 (month)
+
+```toml
+[event.month]
+allowed = ["jan", "dec"]
+timezone = "Asia/Seoul"
+```
+
+월별 키는 1월부터 순서대로 `jan`, `feb`, `mar`, `apr`, `may`, `jun`, `jul`, `aug`, `sep`, `oct`, `nov`, `dec`이다. `allowed`를 생략하면 모든 월을 허용한다.
+
 ## 특정 날짜 (date)
 
 ```toml

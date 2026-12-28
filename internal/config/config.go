@@ -15,6 +15,7 @@ const (
 	EventWeather   = "weather"
 	EventHoliday   = "holiday"
 	EventWeekday   = "weekday"
+	EventMonth     = "month"
 	EventDate      = "date"
 	EventSeason    = "season"
 	EventMoonPhase = "moon_phase"
@@ -30,9 +31,10 @@ const (
 
 var (
 	ValidTargets    = []string{TargetGravatar, TargetBluesky, TargetSlack}
-	ValidEvents     = []string{EventWeather, EventHoliday, EventWeekday, EventDate, EventSeason, EventMoonPhase, EventRandom}
+	ValidEvents     = []string{EventWeather, EventHoliday, EventWeekday, EventMonth, EventDate, EventSeason, EventMoonPhase, EventRandom}
 	ValidWeathers   = []string{"clear", "cloudy", "rain", "snow"}
 	ValidWeekdays   = []string{"sun", "mon", "tue", "wed", "thu", "fri", "sat"}
+	ValidMonths     = []string{"jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"}
 	ValidSeasons    = []string{"spring", "summer", "autumn", "winter"}
 	ValidMoonPhases = []string{
 		"new_moon", "waxing_crescent", "first_quarter", "waxing_gibbous",
@@ -55,14 +57,15 @@ type GenerateConfig struct {
 }
 
 type EventConfig struct {
-	Priority  []string        `toml:"priority"`
-	Weather   WeatherConfig   `toml:"weather"`
-	Holiday   HolidayConfig   `toml:"holiday"`
-	Weekday   WeekdayConfig   `toml:"weekday"`
-	Date      DateConfig      `toml:"date"`
-	Season    SeasonConfig    `toml:"season"`
-	MoonPhase MoonPhaseConfig `toml:"moon_phase"`
-	Random    RandomConfig    `toml:"random"`
+	Priority  []string       `toml:"priority"`
+	Weather   WeatherConfig  `toml:"weather"`
+	Holiday   HolidayConfig  `toml:"holiday"`
+	Weekday   CalendarConfig `toml:"weekday"`
+	Month     CalendarConfig `toml:"month"`
+	Date      DateConfig     `toml:"date"`
+	Season    SeasonConfig   `toml:"season"`
+	MoonPhase CalendarConfig `toml:"moon_phase"`
+	Random    RandomConfig   `toml:"random"`
 }
 
 type WeatherConfig struct {
@@ -81,7 +84,7 @@ type HolidayConfig struct {
 	defined  bool
 }
 
-type WeekdayConfig struct {
+type CalendarConfig struct {
 	Enabled  *bool    `toml:"enabled"`
 	Allowed  []string `toml:"allowed"`
 	Timezone string   `toml:"timezone"`
@@ -98,13 +101,6 @@ type DateConfig struct {
 type SeasonConfig struct {
 	Enabled  *bool    `toml:"enabled"`
 	Mode     string   `toml:"mode"`
-	Allowed  []string `toml:"allowed"`
-	Timezone string   `toml:"timezone"`
-	defined  bool
-}
-
-type MoonPhaseConfig struct {
-	Enabled  *bool    `toml:"enabled"`
 	Allowed  []string `toml:"allowed"`
 	Timezone string   `toml:"timezone"`
 	defined  bool
@@ -147,6 +143,7 @@ func Parse(data []byte) (*Config, error) {
 	cfg.Event.Weather.defined = meta.IsDefined("event", EventWeather)
 	cfg.Event.Holiday.defined = meta.IsDefined("event", EventHoliday)
 	cfg.Event.Weekday.defined = meta.IsDefined("event", EventWeekday)
+	cfg.Event.Month.defined = meta.IsDefined("event", EventMonth)
 	cfg.Event.Date.defined = meta.IsDefined("event", EventDate)
 	cfg.Event.Season.defined = meta.IsDefined("event", EventSeason)
 	cfg.Event.MoonPhase.defined = meta.IsDefined("event", EventMoonPhase)
@@ -172,8 +169,8 @@ func (c *Config) normalize() {
 	c.Event.Holiday.Country = strings.ToUpper(strings.TrimSpace(c.Event.Holiday.Country))
 	c.Event.Holiday.Allowed = normalizeLowerSlice(c.Event.Holiday.Allowed)
 	c.Event.Holiday.Timezone = strings.TrimSpace(c.Event.Holiday.Timezone)
-	c.Event.Weekday.Allowed = normalizeLowerSlice(c.Event.Weekday.Allowed)
-	c.Event.Weekday.Timezone = strings.TrimSpace(c.Event.Weekday.Timezone)
+	c.Event.Weekday.normalize()
+	c.Event.Month.normalize()
 	c.Event.Date.Allowed = normalizeTrimSlice(c.Event.Date.Allowed)
 	c.Event.Date.Timezone = strings.TrimSpace(c.Event.Date.Timezone)
 	c.Event.Season.Mode = strings.ToLower(strings.TrimSpace(c.Event.Season.Mode))
@@ -182,8 +179,7 @@ func (c *Config) normalize() {
 	}
 	c.Event.Season.Allowed = normalizeLowerSlice(c.Event.Season.Allowed)
 	c.Event.Season.Timezone = strings.TrimSpace(c.Event.Season.Timezone)
-	c.Event.MoonPhase.Allowed = normalizeLowerSlice(c.Event.MoonPhase.Allowed)
-	c.Event.MoonPhase.Timezone = strings.TrimSpace(c.Event.MoonPhase.Timezone)
+	c.Event.MoonPhase.normalize()
 	c.Event.Random.Allowed = normalizeTrimSlice(c.Event.Random.Allowed)
 }
 
@@ -220,7 +216,7 @@ func (c *Config) Validate() error {
 		seenPriority[name] = true
 	}
 
-	if len(c.Event.Priority) == 0 && c.hasAnyEnabledEvent() {
+	if len(c.Event.Priority) == 0 && slices.ContainsFunc(ValidEvents, c.IsEventEnabled) {
 		errs = append(errs, errors.New("event.priority must list at least one event when events are enabled"))
 	}
 
@@ -251,16 +247,8 @@ func (c *Config) Validate() error {
 		}
 	}
 
-	if c.Event.Weekday.IsEnabled() {
-		for _, v := range c.Event.Weekday.Allowed {
-			if !slices.Contains(ValidWeekdays, v) {
-				errs = append(errs, fmt.Errorf("event.weekday.allowed contains unsupported value %q (valid: %s)", v, strings.Join(ValidWeekdays, ", ")))
-			}
-		}
-		if err := validateOptionalTimezone("event.weekday.timezone", c.Event.Weekday.Timezone); err != nil {
-			errs = append(errs, err)
-		}
-	}
+	errs = append(errs, c.Event.Weekday.validate(EventWeekday, ValidWeekdays)...)
+	errs = append(errs, c.Event.Month.validate(EventMonth, ValidMonths)...)
 
 	if c.Event.Date.IsEnabled() {
 		if len(c.Event.Date.Allowed) == 0 {
@@ -290,16 +278,7 @@ func (c *Config) Validate() error {
 		}
 	}
 
-	if c.Event.MoonPhase.IsEnabled() {
-		for _, v := range c.Event.MoonPhase.Allowed {
-			if !slices.Contains(ValidMoonPhases, v) {
-				errs = append(errs, fmt.Errorf("event.moon_phase.allowed contains unsupported value %q (valid: %s)", v, strings.Join(ValidMoonPhases, ", ")))
-			}
-		}
-		if err := validateOptionalTimezone("event.moon_phase.timezone", c.Event.MoonPhase.Timezone); err != nil {
-			errs = append(errs, err)
-		}
-	}
+	errs = append(errs, c.Event.MoonPhase.validate(EventMoonPhase, ValidMoonPhases)...)
 
 	if c.Event.Random.IsEnabled() {
 		for _, v := range c.Event.Random.Allowed {
@@ -324,6 +303,8 @@ func (c *Config) IsEventEnabled(name string) bool {
 		return c.Event.Holiday.IsEnabled()
 	case EventWeekday:
 		return c.Event.Weekday.IsEnabled()
+	case EventMonth:
+		return c.Event.Month.IsEnabled()
 	case EventDate:
 		return c.Event.Date.IsEnabled()
 	case EventSeason:
@@ -348,23 +329,33 @@ func (c *Config) LocationFor(eventTimezone string) (*time.Location, error) {
 	return time.LoadLocation(tz)
 }
 
-func (c *Config) hasAnyEnabledEvent() bool {
-	return c.Event.Weather.IsEnabled() ||
-		c.Event.Holiday.IsEnabled() ||
-		c.Event.Weekday.IsEnabled() ||
-		c.Event.Date.IsEnabled() ||
-		c.Event.Season.IsEnabled() ||
-		c.Event.MoonPhase.IsEnabled() ||
-		c.Event.Random.IsEnabled()
+func (c *CalendarConfig) normalize() {
+	c.Allowed = normalizeLowerSlice(c.Allowed)
+	c.Timezone = strings.TrimSpace(c.Timezone)
 }
 
-func (w WeatherConfig) IsEnabled() bool   { return isTableEnabled(w.defined, w.Enabled) }
-func (h HolidayConfig) IsEnabled() bool   { return isTableEnabled(h.defined, h.Enabled) }
-func (w WeekdayConfig) IsEnabled() bool   { return isTableEnabled(w.defined, w.Enabled) }
-func (d DateConfig) IsEnabled() bool      { return isTableEnabled(d.defined, d.Enabled) }
-func (s SeasonConfig) IsEnabled() bool    { return isTableEnabled(s.defined, s.Enabled) }
-func (m MoonPhaseConfig) IsEnabled() bool { return isTableEnabled(m.defined, m.Enabled) }
-func (r RandomConfig) IsEnabled() bool    { return isTableEnabled(r.defined, r.Enabled) }
+func (c CalendarConfig) validate(name string, keys []string) []error {
+	if !c.IsEnabled() {
+		return nil
+	}
+	var errs []error
+	for _, key := range c.Allowed {
+		if !slices.Contains(keys, key) {
+			errs = append(errs, fmt.Errorf("event.%s.allowed contains unsupported value %q (valid: %s)", name, key, strings.Join(keys, ", ")))
+		}
+	}
+	if err := validateOptionalTimezone("event."+name+".timezone", c.Timezone); err != nil {
+		errs = append(errs, err)
+	}
+	return errs
+}
+
+func (w WeatherConfig) IsEnabled() bool  { return isTableEnabled(w.defined, w.Enabled) }
+func (h HolidayConfig) IsEnabled() bool  { return isTableEnabled(h.defined, h.Enabled) }
+func (c CalendarConfig) IsEnabled() bool { return isTableEnabled(c.defined, c.Enabled) }
+func (d DateConfig) IsEnabled() bool     { return isTableEnabled(d.defined, d.Enabled) }
+func (s SeasonConfig) IsEnabled() bool   { return isTableEnabled(s.defined, s.Enabled) }
+func (r RandomConfig) IsEnabled() bool   { return isTableEnabled(r.defined, r.Enabled) }
 
 func isTableEnabled(defined bool, explicit *bool) bool {
 	if !defined {

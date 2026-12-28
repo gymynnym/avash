@@ -22,6 +22,7 @@ Only enabled events listed in `event.priority` are evaluated:
 - `weather`: `allowed` keys, or `clear`, `cloudy`, `rain`, `snow` when omitted.
 - `holiday`: `allowed` keys, or keys found under `<overlay-dir>/holiday/`.
 - `weekday`: `allowed` keys, or `sun` through `sat` when omitted.
+- `month`: `allowed` keys, or `jan` through `dec` when omitted.
 - `date`: keys configured in `allowed` (`YYYY-MM-DD`, `MM-DD`).
 - `season`: `allowed` keys, or `spring`, `summer`, `autumn`, `winter` when omitted.
 - `moon_phase`: `allowed` keys, or all [moon phase keys](../events/calendar.md#moon-phase) when omitted.

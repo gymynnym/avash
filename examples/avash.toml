@@ -7,7 +7,7 @@ base = "default.png"
 overlay_dir = "./overlays"
 
 [event]
-priority = ["date", "holiday", "weather", "moon_phase", "season", "weekday", "random"]
+priority = ["date", "holiday", "weather", "moon_phase", "season", "weekday", "month", "random"]
 
 [event.date]
 allowed = ["2026-12-25", "01-01"]
@@ -33,6 +33,10 @@ enabled = false
 
 [event.weekday]
 allowed = ["mon", "fri"]
+enabled = false
+
+[event.month]
+allowed = ["jan", "dec"]
 enabled = false
 
 [event.random]

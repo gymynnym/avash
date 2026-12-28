@@ -11,6 +11,7 @@
 - `./avatars/holiday/christmas.png`
 - `./avatars/holiday/thanksgiving.png`
 - `./avatars/weekday/mon.png`
+- `./avatars/month/jan.png`
 - `./avatars/date/2026-12-25.png`
 - `./avatars/date/12-25.png`
 - `./avatars/season/winter.png`

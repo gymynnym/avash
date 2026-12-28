@@ -222,6 +222,26 @@ allowed = ["monday"]
 			wantSub: `unsupported value "monday"`,
 		},
 		{
+			name: "month invalid key",
+			toml: `
+[event]
+priority = ["month"]
+[event.month]
+allowed = ["january"]
+`,
+			wantSub: `event.month.allowed contains unsupported value "january"`,
+		},
+		{
+			name: "month invalid timezone",
+			toml: `
+[event]
+priority = ["month"]
+[event.month]
+timezone = "Mars/Olympus"
+`,
+			wantSub: "event.month.timezone",
+		},
+		{
 			name: "date missing allowed",
 			toml: `
 [event]

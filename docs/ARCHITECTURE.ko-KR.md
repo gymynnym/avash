@@ -36,7 +36,7 @@
 | --- | --- | --- |
 | CLI | [CLI](features/cli/_index.ko-KR.md) | 이벤트 기반 업데이트(`run`), 직접 이미지 적용(`set`), 투명 오버레이 합성(`generate`), 1회성 OAuth2 토큰 발급(`auth`)을 실행한다. |
 | 설정 | [Configuration](features/config/_index.ko-KR.md) | `avash.toml` 설정 스키마와 아바타 이미지 디렉토리 규칙을 정의한다. |
-| 이벤트 | [Events](features/events/_index.ko-KR.md) | 날씨, 공휴일, 요일, 특정 날짜, 계절, 달의 위상, 랜덤 이벤트를 우선순위 순으로 평가한다. |
+| 이벤트 | [Events](features/events/_index.ko-KR.md) | 날씨, 공휴일, 요일, 월, 특정 날짜, 계절, 달의 위상, 랜덤 이벤트를 우선순위 순으로 평가한다. |
 | Provider | [Providers](features/providers/_index.ko-KR.md) | 지원하는 대상 provider(`gravatar`, `bluesky`, `slack`)에 아바타를 동기화한다. |
 | GitHub Action | [GitHub Action](features/action/_index.ko-KR.md) | GitHub Actions 워크플로우에서 아바타 전환을 예약 실행한다. |
 

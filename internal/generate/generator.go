@@ -69,11 +69,7 @@ func PlanTargets(cfg *config.Config, overlayDir string) ([]Target, error) {
 		}
 		switch eventName {
 		case config.EventWeather:
-			keys := cfg.Event.Weather.Allowed
-			if len(keys) == 0 {
-				keys = config.ValidWeathers
-			}
-			appendKeys(eventName, keys)
+			appendKeys(eventName, allowedOrDefault(cfg.Event.Weather.Allowed, config.ValidWeathers))
 		case config.EventHoliday:
 			keys := cfg.Event.Holiday.Allowed
 			if len(keys) == 0 {
@@ -85,25 +81,15 @@ func PlanTargets(cfg *config.Config, overlayDir string) ([]Target, error) {
 			}
 			appendKeys(eventName, keys)
 		case config.EventWeekday:
-			keys := cfg.Event.Weekday.Allowed
-			if len(keys) == 0 {
-				keys = config.ValidWeekdays
-			}
-			appendKeys(eventName, keys)
+			appendKeys(eventName, allowedOrDefault(cfg.Event.Weekday.Allowed, config.ValidWeekdays))
+		case config.EventMonth:
+			appendKeys(eventName, allowedOrDefault(cfg.Event.Month.Allowed, config.ValidMonths))
 		case config.EventDate:
 			appendKeys(eventName, cfg.Event.Date.Allowed)
 		case config.EventSeason:
-			keys := cfg.Event.Season.Allowed
-			if len(keys) == 0 {
-				keys = config.ValidSeasons
-			}
-			appendKeys(eventName, keys)
+			appendKeys(eventName, allowedOrDefault(cfg.Event.Season.Allowed, config.ValidSeasons))
 		case config.EventMoonPhase:
-			keys := cfg.Event.MoonPhase.Allowed
-			if len(keys) == 0 {
-				keys = config.ValidMoonPhases
-			}
-			appendKeys(eventName, keys)
+			appendKeys(eventName, allowedOrDefault(cfg.Event.MoonPhase.Allowed, config.ValidMoonPhases))
 		case config.EventRandom:
 			keys := cfg.Event.Random.Allowed
 			if len(keys) == 0 {
@@ -118,6 +104,13 @@ func PlanTargets(cfg *config.Config, overlayDir string) ([]Target, error) {
 	}
 
 	return targets, nil
+}
+
+func allowedOrDefault(allowed, defaults []string) []string {
+	if len(allowed) > 0 {
+		return allowed
+	}
+	return defaults
 }
 
 func Generate(cfg *config.Config, opts Options) ([]ItemResult, error) {

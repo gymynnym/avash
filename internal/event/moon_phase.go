@@ -2,10 +2,8 @@ package event
 
 import (
 	"math"
-	"slices"
 	"time"
 
-	"github.com/gymynnym/avash/internal/avatar"
 	"github.com/gymynnym/avash/internal/config"
 )
 
@@ -19,21 +17,10 @@ func (e *MoonPhaseEvent) Name() string {
 }
 
 func (e *MoonPhaseEvent) Match(now time.Time, avatarDir string) (MatchResult, bool, error) {
-	loc := e.Location
-	if loc == nil {
-		loc = time.UTC
-	}
-	year, month, day := now.In(loc).Date()
-	noon := time.Date(year, month, day, 12, 0, 0, 0, loc)
-	key := moonPhaseAt(noon)
-	if len(e.Allowed) > 0 && !slices.Contains(e.Allowed, key) {
-		return MatchResult{}, false, nil
-	}
-	path, found, err := avatar.Resolve(avatarDir, e.Name(), key)
-	if err != nil || !found {
-		return MatchResult{}, false, err
-	}
-	return MatchResult{Event: e.Name(), Key: key, ImagePath: path}, true, nil
+	local := localTime(now, e.Location)
+	year, month, day := local.Date()
+	noon := time.Date(year, month, day, 12, 0, 0, 0, local.Location())
+	return matchCalendarAvatar(avatarDir, e.Name(), e.Allowed, moonPhaseAt(noon))
 }
 
 func moonPhaseAt(t time.Time) string {

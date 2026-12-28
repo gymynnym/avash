@@ -1,6 +1,7 @@
 package generate
 
 import (
+	"fmt"
 	"image"
 	"image/color"
 	"image/gif"
@@ -71,20 +72,20 @@ func TestCompositeAlphaBlendingAndResize(t *testing.T) {
 	}
 }
 
-func TestPlanMoonPhaseTargets(t *testing.T) {
-	const base = `
-[event]
-priority = ["moon_phase"]
-[event.moon_phase]
-`
+func TestPlanCalendarTargets(t *testing.T) {
 	for _, tc := range []struct {
+		event   string
 		options string
 		want    []string
 	}{
-		{"", config.ValidMoonPhases},
-		{`allowed = ["full_moon", "new_moon"]`, []string{"full_moon", "new_moon"}},
-		{"enabled = false", nil},
+		{"month", "", config.ValidMonths},
+		{"month", `allowed = ["dec", "jan"]`, []string{"dec", "jan"}},
+		{"month", "enabled = false", nil},
+		{"moon_phase", "", config.ValidMoonPhases},
+		{"moon_phase", `allowed = ["full_moon", "new_moon"]`, []string{"full_moon", "new_moon"}},
+		{"moon_phase", "enabled = false", nil},
 	} {
+		base := fmt.Sprintf("[event]\npriority = [%q]\n[event.%s]\n", tc.event, tc.event)
 		cfg, err := config.Parse([]byte(base + tc.options))
 		if err != nil {
 			t.Fatal(err)
@@ -94,8 +95,8 @@ priority = ["moon_phase"]
 			t.Fatalf("wanted keys %v, got %v, err=%v", tc.want, targets, err)
 		}
 		for i, key := range tc.want {
-			if targets[i] != (Target{Event: "moon_phase", Key: key}) {
-				t.Errorf("wanted moon_phase/%s, got %+v", key, targets[i])
+			if targets[i] != (Target{Event: tc.event, Key: key}) {
+				t.Errorf("wanted %s/%s, got %+v", tc.event, key, targets[i])
 			}
 		}
 	}
