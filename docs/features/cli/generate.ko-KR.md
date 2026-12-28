@@ -23,6 +23,7 @@
 - `holiday`: `allowed` 키 목록, 생략 시 `<overlay-dir>/holiday/`의 파일 키.
 - `weekday`: `allowed` 키 목록, 생략 시 `sun`부터 `sat`.
 - `month`: `allowed` 키 목록, 생략 시 `jan`부터 `dec`.
+- `leap_day`: `allowed` 키 목록, 생략 시 `leap_day`, `leap_year`.
 - `date`: `allowed`에 지정한 날짜 키(`YYYY-MM-DD`, `MM-DD`).
 - `season`: `allowed` 키 목록, 생략 시 `spring`, `summer`, `autumn`, `winter`.
 - `moon_phase`: `allowed` 키 목록, 생략 시 모든 [달의 위상 키](../events/calendar.ko-KR.md#달의-위상-moon_phase).

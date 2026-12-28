@@ -84,6 +84,8 @@ func PlanTargets(cfg *config.Config, overlayDir string) ([]Target, error) {
 			appendKeys(eventName, allowedOrDefault(cfg.Event.Weekday.Allowed, config.ValidWeekdays))
 		case config.EventMonth:
 			appendKeys(eventName, allowedOrDefault(cfg.Event.Month.Allowed, config.ValidMonths))
+		case config.EventLeapDay:
+			appendKeys(eventName, allowedOrDefault(cfg.Event.LeapDay.Allowed, config.ValidLeapDayKeys))
 		case config.EventDate:
 			appendKeys(eventName, cfg.Event.Date.Allowed)
 		case config.EventSeason:

@@ -16,10 +16,14 @@ const (
 	EventHoliday   = "holiday"
 	EventWeekday   = "weekday"
 	EventMonth     = "month"
+	EventLeapDay   = "leap_day"
 	EventDate      = "date"
 	EventSeason    = "season"
 	EventMoonPhase = "moon_phase"
 	EventRandom    = "random"
+
+	LeapDayKey  = "leap_day"
+	LeapYearKey = "leap_year"
 
 	SeasonModeAlways = "always"
 	SeasonModeChange = "change"
@@ -30,13 +34,14 @@ const (
 )
 
 var (
-	ValidTargets    = []string{TargetGravatar, TargetBluesky, TargetSlack}
-	ValidEvents     = []string{EventWeather, EventHoliday, EventWeekday, EventMonth, EventDate, EventSeason, EventMoonPhase, EventRandom}
-	ValidWeathers   = []string{"clear", "cloudy", "rain", "snow"}
-	ValidWeekdays   = []string{"sun", "mon", "tue", "wed", "thu", "fri", "sat"}
-	ValidMonths     = []string{"jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"}
-	ValidSeasons    = []string{"spring", "summer", "autumn", "winter"}
-	ValidMoonPhases = []string{
+	ValidTargets     = []string{TargetGravatar, TargetBluesky, TargetSlack}
+	ValidEvents      = []string{EventWeather, EventHoliday, EventWeekday, EventMonth, EventLeapDay, EventDate, EventSeason, EventMoonPhase, EventRandom}
+	ValidWeathers    = []string{"clear", "cloudy", "rain", "snow"}
+	ValidWeekdays    = []string{"sun", "mon", "tue", "wed", "thu", "fri", "sat"}
+	ValidMonths      = []string{"jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"}
+	ValidLeapDayKeys = []string{LeapDayKey, LeapYearKey}
+	ValidSeasons     = []string{"spring", "summer", "autumn", "winter"}
+	ValidMoonPhases  = []string{
 		"new_moon", "waxing_crescent", "first_quarter", "waxing_gibbous",
 		"full_moon", "waning_gibbous", "last_quarter", "waning_crescent",
 	}
@@ -62,6 +67,7 @@ type EventConfig struct {
 	Holiday   HolidayConfig  `toml:"holiday"`
 	Weekday   CalendarConfig `toml:"weekday"`
 	Month     CalendarConfig `toml:"month"`
+	LeapDay   CalendarConfig `toml:"leap_day"`
 	Date      DateConfig     `toml:"date"`
 	Season    SeasonConfig   `toml:"season"`
 	MoonPhase CalendarConfig `toml:"moon_phase"`
@@ -144,6 +150,7 @@ func Parse(data []byte) (*Config, error) {
 	cfg.Event.Holiday.defined = meta.IsDefined("event", EventHoliday)
 	cfg.Event.Weekday.defined = meta.IsDefined("event", EventWeekday)
 	cfg.Event.Month.defined = meta.IsDefined("event", EventMonth)
+	cfg.Event.LeapDay.defined = meta.IsDefined("event", EventLeapDay)
 	cfg.Event.Date.defined = meta.IsDefined("event", EventDate)
 	cfg.Event.Season.defined = meta.IsDefined("event", EventSeason)
 	cfg.Event.MoonPhase.defined = meta.IsDefined("event", EventMoonPhase)
@@ -171,6 +178,7 @@ func (c *Config) normalize() {
 	c.Event.Holiday.Timezone = strings.TrimSpace(c.Event.Holiday.Timezone)
 	c.Event.Weekday.normalize()
 	c.Event.Month.normalize()
+	c.Event.LeapDay.normalize()
 	c.Event.Date.Allowed = normalizeTrimSlice(c.Event.Date.Allowed)
 	c.Event.Date.Timezone = strings.TrimSpace(c.Event.Date.Timezone)
 	c.Event.Season.Mode = strings.ToLower(strings.TrimSpace(c.Event.Season.Mode))
@@ -249,6 +257,7 @@ func (c *Config) Validate() error {
 
 	errs = append(errs, c.Event.Weekday.validate(EventWeekday, ValidWeekdays)...)
 	errs = append(errs, c.Event.Month.validate(EventMonth, ValidMonths)...)
+	errs = append(errs, c.Event.LeapDay.validate(EventLeapDay, ValidLeapDayKeys)...)
 
 	if c.Event.Date.IsEnabled() {
 		if len(c.Event.Date.Allowed) == 0 {
@@ -305,6 +314,8 @@ func (c *Config) IsEventEnabled(name string) bool {
 		return c.Event.Weekday.IsEnabled()
 	case EventMonth:
 		return c.Event.Month.IsEnabled()
+	case EventLeapDay:
+		return c.Event.LeapDay.IsEnabled()
 	case EventDate:
 		return c.Event.Date.IsEnabled()
 	case EventSeason:

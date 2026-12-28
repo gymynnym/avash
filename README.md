@@ -158,6 +158,7 @@ jobs:
 | [`holiday`](docs/features/events/holiday.md) | Matches public holidays (for example `christmas`, `thanksgiving`) via Nager.Date. |
 | [`weekday`](docs/features/events/calendar.md#weekday) | Matches the current day of the week (`sun` through `sat`). |
 | [`month`](docs/features/events/calendar.md#month) | Matches the current month (`jan` through `dec`). |
+| [`leap_day`](docs/features/events/calendar.md#leap-day) | Matches February 29 (`leap_day`) or any day in a leap year (`leap_year`). |
 | [`date`](docs/features/events/calendar.md#date) | Matches exact (`YYYY-MM-DD`) or annual (`MM-DD`) dates using the configured timezone. |
 | [`season`](docs/features/events/calendar.md#season) | Matches the current season continuously (`always`) or on season change dates (`change`: 3/1, 6/1, 9/1, 12/1). |
 | [`moon_phase`](docs/features/events/calendar.md#moon-phase) | Matches the estimated moon phase at local noon, such as `new_moon` or `full_moon`. |

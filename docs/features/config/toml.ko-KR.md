@@ -23,7 +23,7 @@ base = "default.png"
 overlay_dir = "./overlays"
 
 [event]
-priority = ["weather", "holiday", "date", "weekday", "month", "season", "moon_phase", "random"]
+priority = ["weather", "holiday", "date", "leap_day", "weekday", "month", "season", "moon_phase", "random"]
 
 [event.weather]
 lat = 37.5665
@@ -36,7 +36,7 @@ allowed = ["christmas", "thanksgiving"]
 enabled = false
 ```
 
-- `timezone`: 선택적 IANA 시간대 식별자(기본값 `UTC`). 날짜 기반 이벤트(`holiday`, `weekday`, `month`, `date`, `season`, `moon_phase`)는 각 테이블의 `timezone`으로 개별 재정의할 수 있다.
+- `timezone`: 선택적 IANA 시간대 식별자(기본값 `UTC`). 날짜 기반 이벤트(`holiday`, `weekday`, `month`, `leap_day`, `date`, `season`, `moon_phase`)는 각 테이블의 `timezone`으로 개별 재정의할 수 있다.
 - `default_avatar`: 일치하는 이벤트가 없을 때 [`avash run`](../cli/run.ko-KR.md)이 적용하는 선택적 기본 아바타 이미지 경로(지정 경로 또는 `--avatar-dir` 기준 상대 경로로 탐색). [`avash generate`](../cli/generate.ko-KR.md)에서 `-b`와 `generate.base`를 생략했을 때의 기본 이미지로도 활용된다.
 - `targets`: 업데이트할 대상 [provider](../providers/_index.ko-KR.md) 목록(`gravatar`, `bluesky`, `slack`). 생략하면 자격증명 환경변수가 설정된 provider를 자동으로 선택하며, `targets = []`로 명시하면 아무 provider에도 전송하지 않는다. CLI의 `-t` / `--target` 플래그로 실행 시 재정의할 수 있다.
 - `generate.base` / `generate.overlay_dir`: [`avash generate`](../cli/generate.ko-KR.md)의 선택적 기본 경로이며, CLI 플래그 `-b`, `-o`가 지정되면 플래그 값이 우선한다.

@@ -25,6 +25,18 @@ timezone = "Asia/Seoul"
 
 월별 키는 1월부터 순서대로 `jan`, `feb`, `mar`, `apr`, `may`, `jun`, `jul`, `aug`, `sep`, `oct`, `nov`, `dec`이다. `allowed`를 생략하면 모든 월을 허용한다.
 
+## 윤일 (leap_day)
+
+```toml
+[event.leap_day]
+allowed = ["leap_day"]
+timezone = "Asia/Seoul"
+```
+
+- `leap_day`는 2월 29일에만 매칭된다. `leap_year`는 윤년의 모든 날짜에 매칭된다.
+- `allowed`를 생략하면 두 키를 모두 허용한다. 2월 29일에는 목록 순서와 관계없이 `leap_day`가 우선한다. 이 키를 허용하지 않거나 이미지가 없으면 허용된 `leap_year` 이미지를 탐색한다.
+- 평년에는 다음 이벤트를 평가한다.
+
 ## 특정 날짜 (date)
 
 ```toml

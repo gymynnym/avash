@@ -242,6 +242,26 @@ timezone = "Mars/Olympus"
 			wantSub: "event.month.timezone",
 		},
 		{
+			name: "leap day invalid key",
+			toml: `
+[event]
+priority = ["leap_day"]
+[event.leap_day]
+allowed = ["02-29"]
+`,
+			wantSub: `event.leap_day.allowed contains unsupported value "02-29"`,
+		},
+		{
+			name: "leap day invalid timezone",
+			toml: `
+[event]
+priority = ["leap_day"]
+[event.leap_day]
+timezone = "Mars/Olympus"
+`,
+			wantSub: "event.leap_day.timezone",
+		},
+		{
 			name: "date missing allowed",
 			toml: `
 [event]

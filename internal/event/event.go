@@ -113,6 +113,15 @@ func buildEvent(name string, cfg *config.Config, deps Dependencies) (Event, erro
 			Allowed:  cfg.Event.Month.Allowed,
 			Location: loc,
 		}, nil
+	case config.EventLeapDay:
+		loc, err := cfg.LocationFor(cfg.Event.LeapDay.Timezone)
+		if err != nil {
+			return nil, err
+		}
+		return &LeapDayEvent{
+			Allowed:  cfg.Event.LeapDay.Allowed,
+			Location: loc,
+		}, nil
 	case config.EventDate:
 		loc, err := cfg.LocationFor(cfg.Event.Date.Timezone)
 		if err != nil {

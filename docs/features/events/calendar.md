@@ -25,6 +25,18 @@ timezone = "Asia/Seoul"
 
 The keys from January through December are `jan`, `feb`, `mar`, `apr`, `may`, `jun`, `jul`, `aug`, `sep`, `oct`, `nov`, `dec`. Omit `allowed` to accept every month.
 
+## Leap Day
+
+```toml
+[event.leap_day]
+allowed = ["leap_day"]
+timezone = "Asia/Seoul"
+```
+
+- `leap_day` matches only February 29. `leap_year` matches every day in a leap year.
+- Omitting `allowed` enables both keys. On February 29, `leap_day` takes precedence regardless of list order. If that key is excluded or its image is missing, the event checks for a `leap_year` image when allowed.
+- In a common year, evaluation continues with the next event.
+
 ## Date
 
 ```toml
