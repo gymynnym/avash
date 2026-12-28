@@ -16,7 +16,7 @@ base = "base.png"
 overlay_dir = "./overlays"
 
 [event]
-priority = ["weather", "holiday", "date", "weekday", "season", "random"]
+priority = ["weather", "holiday", "date", "weekday", "season", "moon_phase", "random"]
 
 [event.weather]
 lat = 37.5665
@@ -34,6 +34,10 @@ allowed = ["2026-12-25", "02-29"]
 [event.season]
 mode = "change"
 allowed = ["spring", "winter"]
+
+[event.moon_phase]
+allowed = [" Full_Moon "]
+timezone = " UTC "
 `
 	cfg, err := Parse([]byte(input))
 	if err != nil {
@@ -63,6 +67,10 @@ allowed = ["spring", "winter"]
 	}
 	if !cfg.IsEventEnabled(EventSeason) {
 		t.Error("expected season event to default to enabled when declared")
+	}
+	moon := cfg.Event.MoonPhase
+	if !cfg.IsEventEnabled(EventMoonPhase) || len(moon.Allowed) != 1 || moon.Allowed[0] != "full_moon" || moon.Timezone != "UTC" {
+		t.Errorf("unexpected moon phase config: %+v", moon)
 	}
 	if cfg.IsEventEnabled(EventRandom) {
 		t.Error("expected undeclared random event to be disabled")
@@ -241,6 +249,31 @@ priority = ["season"]
 mode = "monthly"
 `,
 			wantSub: `event.season.mode must be "always" or "change"`,
+		},
+		{
+			name:    "moon phase missing priority",
+			toml:    "[event.moon_phase]",
+			wantSub: "event.priority must list at least one event",
+		},
+		{
+			name: "unsupported moon phase",
+			toml: `
+[event]
+priority = ["moon_phase"]
+[event.moon_phase]
+allowed = ["eclipse"]
+`,
+			wantSub: `event.moon_phase.allowed contains unsupported value "eclipse"`,
+		},
+		{
+			name: "invalid moon phase timezone",
+			toml: `
+[event]
+priority = ["moon_phase"]
+[event.moon_phase]
+timezone = "Mars/Olympus"
+`,
+			wantSub: `event.moon_phase.timezone "Mars/Olympus" is invalid`,
 		},
 		{
 			name: "invalid timezone",

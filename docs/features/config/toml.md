@@ -23,7 +23,7 @@ base = "default.png"
 overlay_dir = "./overlays"
 
 [event]
-priority = ["weather", "holiday", "date", "weekday", "season", "random"]
+priority = ["weather", "holiday", "date", "weekday", "season", "moon_phase", "random"]
 
 [event.weather]
 lat = 37.5665
@@ -36,7 +36,7 @@ allowed = ["christmas", "thanksgiving"]
 enabled = false
 ```
 
-- `timezone`: optional IANA timezone identifier (defaults to `UTC`). Individual calendar events (`holiday`, `weekday`, `date`, `season`) can override it with their own `timezone` field.
+- `timezone`: optional IANA timezone identifier (defaults to `UTC`). Individual calendar events (`holiday`, `weekday`, `date`, `season`, `moon_phase`) can override it with their own `timezone` field.
 - `default_avatar`: optional fallback avatar image applied by [`avash run`](../cli/run.md) when no event matches (resolved directly or relative to `--avatar-dir`). Also used as a fallback base image by [`avash generate`](../cli/generate.md) when `-b` and `generate.base` are omitted.
 - `targets`: optional list of target [providers](../providers/_index.md) to update (`gravatar`, `bluesky`, `slack`). When omitted, `avash` automatically selects every registered provider whose credential environment variables are configured. Setting `targets = []` skips all provider updates. Can be overridden per invocation with `-t` / `--target`.
 - `generate.base` / `generate.overlay_dir`: optional default paths for [`avash generate`](../cli/generate.md); CLI flags `-b` and `-o` override these values when provided.

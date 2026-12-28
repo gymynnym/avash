@@ -71,6 +71,36 @@ func TestCompositeAlphaBlendingAndResize(t *testing.T) {
 	}
 }
 
+func TestPlanMoonPhaseTargets(t *testing.T) {
+	const base = `
+[event]
+priority = ["moon_phase"]
+[event.moon_phase]
+`
+	for _, tc := range []struct {
+		options string
+		want    []string
+	}{
+		{"", config.ValidMoonPhases},
+		{`allowed = ["full_moon", "new_moon"]`, []string{"full_moon", "new_moon"}},
+		{"enabled = false", nil},
+	} {
+		cfg, err := config.Parse([]byte(base + tc.options))
+		if err != nil {
+			t.Fatal(err)
+		}
+		targets, err := PlanTargets(cfg, t.TempDir())
+		if err != nil || len(targets) != len(tc.want) {
+			t.Fatalf("wanted keys %v, got %v, err=%v", tc.want, targets, err)
+		}
+		for i, key := range tc.want {
+			if targets[i] != (Target{Event: "moon_phase", Key: key}) {
+				t.Errorf("wanted moon_phase/%s, got %+v", key, targets[i])
+			}
+		}
+	}
+}
+
 func TestGenerateUsesOnlyOverlayDirFiles(t *testing.T) {
 	dir := t.TempDir()
 	basePath := filepath.Join(dir, "base.png")

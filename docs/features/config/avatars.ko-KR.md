@@ -14,6 +14,7 @@
 - `./avatars/date/2026-12-25.png`
 - `./avatars/date/12-25.png`
 - `./avatars/season/winter.png`
+- `./avatars/moon_phase/full_moon.png`
 - `./avatars/random/avatar-1.png`
 
 ## 지원 확장자와 해시 태그

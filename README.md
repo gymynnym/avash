@@ -159,6 +159,7 @@ jobs:
 | [`weekday`](docs/features/events/calendar.md#weekday) | Matches the current day of the week (`sun` through `sat`). |
 | [`date`](docs/features/events/calendar.md#date) | Matches exact (`YYYY-MM-DD`) or annual (`MM-DD`) dates using the configured timezone. |
 | [`season`](docs/features/events/calendar.md#season) | Matches the current season continuously (`always`) or on season change dates (`change`: 3/1, 6/1, 9/1, 12/1). |
+| [`moon_phase`](docs/features/events/calendar.md#moon-phase) | Matches the estimated moon phase at local noon, such as `new_moon` or `full_moon`. |
 | [`random`](docs/features/events/random.md) | Selects a random avatar from configured keys or the `random/` directory. |
 
 ## Build and run

@@ -14,6 +14,7 @@ Avatar images are resolved from `<avatar-dir>/<event>/<key>.<ext>` where `<avata
 - `./avatars/date/2026-12-25.png`
 - `./avatars/date/12-25.png`
 - `./avatars/season/winter.png`
+- `./avatars/moon_phase/full_moon.png`
 - `./avatars/random/avatar-1.png`
 
 ## Supported Extensions and Hashing

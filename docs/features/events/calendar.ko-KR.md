@@ -38,3 +38,15 @@ timezone = "Asia/Seoul"
 - 기상 계절 기준으로 `spring`(3월부터 5월), `summer`(6월부터 8월), `autumn`(9월부터 11월), `winter`(12월부터 2월)을 판별한다.
 - `mode = "always"`(기본값)는 현재 계절 동안 계속 매칭된다.
 - `mode = "change"`는 계절이 바뀌는 날(3월 1일, 6월 1일, 9월 1일, 12월 1일)에만 매칭된다.
+
+## 달의 위상 (moon_phase)
+
+```toml
+[event.moon_phase]
+allowed = ["new_moon", "full_moon"]
+timezone = "Asia/Seoul"
+```
+
+`moon_phase`는 설정한 시간대의 오늘 정오를 기준으로 [달](https://ntrs.nasa.gov/api/citations/19890004071/downloads/19890004071.pdf#page=90)과 [태양](https://aa.usno.navy.mil/faq/sun_approx)의 황경 차이를 근사 계산하고, 45도 간격으로 구분한 위상 중 가장 가까운 위상을 선택한다. 하루 동안 같은 키를 유지하며, `full_moon`(보름달)처럼 하나의 위상이 며칠 연속으로 매칭될 수 있다.
+
+`allowed`를 생략하면 모든 위상을 허용한다. 위상 키는 `new_moon`, `waxing_crescent`, `first_quarter`, `waxing_gibbous`, `full_moon`, `waning_gibbous`, `last_quarter`, `waning_crescent` 순으로 순환한다.

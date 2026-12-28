@@ -123,6 +123,15 @@ func buildEvent(name string, cfg *config.Config, deps Dependencies) (Event, erro
 			Allowed:  cfg.Event.Season.Allowed,
 			Location: loc,
 		}, nil
+	case config.EventMoonPhase:
+		loc, err := cfg.LocationFor(cfg.Event.MoonPhase.Timezone)
+		if err != nil {
+			return nil, err
+		}
+		return &MoonPhaseEvent{
+			Allowed:  cfg.Event.MoonPhase.Allowed,
+			Location: loc,
+		}, nil
 	case config.EventRandom:
 		return &RandomEvent{
 			Allowed: cfg.Event.Random.Allowed,

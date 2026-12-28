@@ -159,6 +159,7 @@ jobs:
 | [`weekday`](features/events/calendar.ko-KR.md#요일-weekday) | 현재 요일(`sun`부터 `sat`)을 매칭합니다. |
 | [`date`](features/events/calendar.ko-KR.md#특정-날짜-date) | 설정한 시간대 기준으로 특정 날짜(`YYYY-MM-DD`)나 매년 반복 날짜(`MM-DD`)를 매칭합니다. |
 | [`season`](features/events/calendar.ko-KR.md#계절-season) | 현재 계절을 계속 유지(`always`)하거나 계절 시작일(`change`: 3/1, 6/1, 9/1, 12/1)에만 매칭합니다. |
+| [`moon_phase`](features/events/calendar.ko-KR.md#달의-위상-moon_phase) | 현지 정오 기준으로 달의 위상(`new_moon`, `full_moon` 등)을 계산해 매칭합니다. |
 | [`random`](features/events/random.ko-KR.md) | 허용 목록 또는 `random/` 디렉토리에서 무작위로 아바타를 선택합니다. |
 
 ## 빌드 및 실행

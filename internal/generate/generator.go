@@ -98,6 +98,12 @@ func PlanTargets(cfg *config.Config, overlayDir string) ([]Target, error) {
 				keys = config.ValidSeasons
 			}
 			appendKeys(eventName, keys)
+		case config.EventMoonPhase:
+			keys := cfg.Event.MoonPhase.Allowed
+			if len(keys) == 0 {
+				keys = config.ValidMoonPhases
+			}
+			appendKeys(eventName, keys)
 		case config.EventRandom:
 			keys := cfg.Event.Random.Allowed
 			if len(keys) == 0 {

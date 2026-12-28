@@ -38,3 +38,15 @@ timezone = "Asia/Seoul"
 - Seasons follow meteorological months: `spring` (March to May), `summer` (June to August), `autumn` (September to November), and `winter` (December to February).
 - `mode = "always"` (default) matches every day of the current season.
 - `mode = "change"` matches only on season change dates (March 1, June 1, September 1, December 1).
+
+## Moon Phase
+
+```toml
+[event.moon_phase]
+allowed = ["new_moon", "full_moon"]
+timezone = "Asia/Seoul"
+```
+
+For each local date, `moon_phase` estimates the difference between the ecliptic longitudes of the [Moon](https://ntrs.nasa.gov/api/citations/19890004071/downloads/19890004071.pdf#page=90) and the [Sun](https://aa.usno.navy.mil/faq/sun_approx) at local noon. It selects the nearest phase in 45-degree steps. The key stays the same throughout the day, and a phase such as `full_moon` can match several days in a row.
+
+Omit `allowed` to accept every phase. The keys in cycle order are `new_moon`, `waxing_crescent`, `first_quarter`, `waxing_gibbous`, `full_moon`, `waning_gibbous`, `last_quarter`, and `waning_crescent`.

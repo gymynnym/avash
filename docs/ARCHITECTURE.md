@@ -36,7 +36,7 @@ Each documentation folder's `_index.md` serves strictly as an entry index, conta
 | --- | --- |
 | [CLI](features/cli/_index.md) | Runs event-driven updates (`run`), direct image updates (`set`), transparent overlay compositing (`generate`), and one-time OAuth2 token issuance (`auth`). |
 | [Configuration](features/config/_index.md) | Defines the `avash.toml` schema and avatar image directory conventions. |
-| [Events](features/events/_index.md) | Evaluates weather, holiday, weekday, date, season, and random events in priority order. |
+| [Events](features/events/_index.md) | Evaluates weather, holiday, weekday, date, season, moon phase, and random events in priority order. |
 | [Providers](features/providers/_index.md) | Synchronizes avatars to supported target providers (`gravatar`, `bluesky`, `slack`). |
 | [GitHub Action](features/action/_index.md) | Automates scheduled avatar shifts in GitHub Actions workflows. |
 
