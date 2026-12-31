@@ -2,11 +2,11 @@
 
 [🇺🇸 English](run.md) / [🇰🇷 한국어](run.ko-KR.md)
 
-`avash run`은 환경변수와 설정 파일을 검증한 뒤 외부 이벤트 정보를 고루틴으로 동시에 조회하고, 가장 높은 우선순위로 일치한 이벤트의 아바타를 선택된 대상 [provider](../providers/_index.ko-KR.md)에 중복 변경 없이 반영한다.
+`avash run`은 환경변수와 설정 파일을 검증한 뒤 외부 이벤트 정보를 고루틴으로 동시에 조회하고, 가장 높은 우선순위로 일치한 이벤트의 아바타를 선택된 대상 [provider](../providers/_index.ko-KR.md)에 반영한다.
 
 ## 필요 환경변수
 
-필요한 환경변수는 선택된 대상 provider에 따라 달라진다. [Providers](../providers/_index.ko-KR.md)([Gravatar](../providers/gravatar.ko-KR.md), [Bluesky](../providers/bluesky.ko-KR.md), [Slack](../providers/slack.ko-KR.md)) 문서를 참고한다.
+필요한 환경변수는 선택된 대상 provider에 따라 달라진다. [Providers](../providers/_index.ko-KR.md)([Gravatar](../providers/gravatar.ko-KR.md), [Bluesky](../providers/bluesky.ko-KR.md), [Slack](../providers/slack.ko-KR.md), [Discord Bot](../providers/discord.ko-KR.md)) 문서를 참고한다.
 
 ## 플래그
 

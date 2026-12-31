@@ -21,13 +21,13 @@ See it running live in [gymynnym/gymynnym](https://github.com/gymynnym/gymynnym/
 
 ## Overview
 
-`avash` (`(ava)tar + (sh)ifter`) is a Go CLI program and GitHub Action that updates your avatar automatically across supported providers ([Gravatar](docs/features/providers/gravatar.md), [Bluesky](docs/features/providers/bluesky.md), [Slack](docs/features/providers/slack.md)) based on configured events.
+`avash` (`(ava)tar + (sh)ifter`) is a Go CLI program and GitHub Action that updates your avatar automatically across supported providers ([Gravatar](docs/features/providers/gravatar.md), [Bluesky](docs/features/providers/bluesky.md), [Slack](docs/features/providers/slack.md), [Discord Bot](docs/features/providers/discord.md)) based on configured events.
 
 - [**Single TOML configuration**](docs/features/config/toml.md): enable events, define evaluation priority, select target providers, and filter allowed conditions in one file.
 - [**Concurrent data fetching**](docs/features/events/priority.md): fetches external weather and holiday data concurrently in goroutines before evaluating priority order.
-- [**Multi-provider synchronization**](docs/features/providers/_index.md): updates configured targets concurrently with per-provider duplicate-upload prevention.
+- [**Multi-provider synchronization**](docs/features/providers/_index.md): updates configured targets concurrently and skips duplicate uploads where supported.
 - [**Avatar generation**](docs/features/cli/generate.md): composites transparent overlay images from `--overlay-dir` onto a base avatar image to populate `./avatars` for your active config.
-- [**Direct one-command update**](docs/features/cli/set.md): push a single image directly to selected targets (`avash set new-avatar.png -t gravatar,bluesky,slack`) without configuring events.
+- [**Direct one-command update**](docs/features/cli/set.md): push a single image directly to selected targets (`avash set new-avatar.png -t gravatar,bluesky,slack,discord`) without configuring events.
 
 ## Installation
 
@@ -79,6 +79,13 @@ Create an app at [Slack API Apps](https://api.slack.com/apps) with the `users.pr
 
 </details>
 
+<details>
+<summary><strong>Discord Bot</strong></summary>
+
+Follow the [Discord Bot setup](docs/features/providers/discord.md) to obtain a bot token and set `DISCORD_BOT_TOKEN`.
+
+</details>
+
 ### 2. Configure `avash.toml` and [`./avatars`](docs/features/config/avatars.md)
 
 Create `avash.toml` ([example](examples/avash.toml)) and add avatar images (or generate them with [`avash generate`](docs/features/cli/generate.md)):
@@ -116,10 +123,11 @@ GRAVATAR_EMAIL=you@example.com \
 BLUESKY_IDENTIFIER=you.bsky.social \
 BLUESKY_APP_PASSWORD=... \
 SLACK_USER_TOKEN=... \
+DISCORD_BOT_TOKEN=... \
 avash run -c avash.toml -d ./avatars
 
 # Direct update without events
-avash set new-avatar.png -t gravatar,bluesky,slack
+avash set new-avatar.png -t gravatar,bluesky,slack,discord
 ```
 
 ## GitHub Action
@@ -139,13 +147,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-      - uses: gymynnym/avash@v0.2.1
+      - uses: gymynnym/avash@v0.2.2
         with:
           gravatar-access-token: ${{ secrets.GRAVATAR_ACCESS_TOKEN }}
           gravatar-email: ${{ secrets.GRAVATAR_EMAIL }}
           bluesky-identifier: ${{ secrets.BLUESKY_IDENTIFIER }}
           bluesky-app-password: ${{ secrets.BLUESKY_APP_PASSWORD }}
           slack-user-token: ${{ secrets.SLACK_USER_TOKEN }}
+          discord-bot-token: ${{ secrets.DISCORD_BOT_TOKEN }}
           config: avash.toml
           avatar-dir: ./avatars
 ```

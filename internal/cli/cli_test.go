@@ -3,6 +3,7 @@ package cli
 import (
 	"bytes"
 	"context"
+	"errors"
 	"image"
 	"image/color"
 	"image/png"
@@ -101,6 +102,18 @@ type stubSlackAPI struct {
 func (s *stubSlackAPI) SetPhoto(_ context.Context, _, _, _ string, _ []byte) (*slackapi.SetPhotoProfile, error) {
 	s.uploaded++
 	return &slackapi.SetPhotoProfile{AvatarHash: "slack-hash-1"}, nil
+}
+
+type stubDiscordAPI struct {
+	uploads int
+}
+
+func (s *stubDiscordAPI) UpdateAvatar(_ context.Context, token, mimeType string, data []byte) (string, error) {
+	s.uploads++
+	if token != "test-token" || mimeType != "image/png" || len(data) == 0 {
+		return "", errors.New("unexpected Discord upload")
+	}
+	return "discord-hash", nil
 }
 
 type stubOAuthAPI struct {
@@ -509,6 +522,59 @@ allowed = ["12-25"]
 			t.Fatalf("expected single-line -t, --target in set help:\n%s", gotSet)
 		}
 	})
+}
+
+func TestDiscordTarget(t *testing.T) {
+	dir := t.TempDir()
+	cfgPath := filepath.Join(dir, "avash.toml")
+	if err := os.WriteFile(cfgPath, []byte(`targets = ["discord"]
+[event]
+priority = ["month"]
+[event.month]
+`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Mkdir(filepath.Join(dir, "month"), 0o750); err != nil {
+		t.Fatal(err)
+	}
+	var img bytes.Buffer
+	if err := png.Encode(&img, image.NewRGBA(image.Rect(0, 0, 8, 8))); err != nil {
+		t.Fatal(err)
+	}
+	path := filepath.Join(dir, "month", "jan.png")
+	if err := os.WriteFile(path, img.Bytes(), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	api := &stubDiscordAPI{}
+	var stdout bytes.Buffer
+	env := map[string]string{"DISCORD_BOT_TOKEN": " test-token "}
+	opts := Options{
+		DiscordAPI: api,
+		Stdout:     &stdout,
+		Getenv:     func(k string) string { return env[k] },
+		Now:        func() time.Time { return time.Date(2024, time.January, 1, 0, 0, 0, 0, time.UTC) },
+	}
+	for _, args := range [][]string{
+		{"run", "-c", cfgPath, "-d", dir},
+		{"set", path},
+		{"set", path, "-t", "discord"},
+	} {
+		stdout.Reset()
+		before := api.uploads
+		if err := Execute(t.Context(), append(args, "--dry-run"), opts); err != nil {
+			t.Fatal(err)
+		}
+		if api.uploads != before || !strings.Contains(stdout.String(), "targets=[discord]") {
+			t.Fatalf("unexpected dry run for %v: %s", args, stdout.String())
+		}
+		stdout.Reset()
+		if err := Execute(t.Context(), args, opts); err != nil {
+			t.Fatal(err)
+		}
+		if api.uploads != before+1 || !strings.Contains(stdout.String(), "[discord]: uploaded") || !strings.Contains(stdout.String(), "image_id=discord-hash") {
+			t.Fatalf("unexpected sync for %v: %s", args, stdout.String())
+		}
+	}
 }
 
 func TestSetCommand(t *testing.T) {

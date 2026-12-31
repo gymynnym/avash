@@ -42,6 +42,7 @@ func buildProviderRegistry(opts Options) *provider.Registry {
 		provider.NewGravatarProvider(opts.GravatarAPI),
 		provider.NewBlueskyProvider(opts.BlueskyAPI),
 		provider.NewSlackProvider(opts.SlackAPI),
+		provider.NewDiscordProvider(opts.DiscordAPI),
 	)
 }
 

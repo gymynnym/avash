@@ -21,7 +21,7 @@ GRAVATAR_EMAIL=you@example.com \
 avash set new-avatar.png
 
 # 명령줄에서 대상을 직접 지정(플래그는 파일 경로 앞뒤 어디에나 배치 가능)
-avash set new-avatar.png -t gravatar,bluesky,slack
+avash set new-avatar.png -t gravatar,bluesky,slack,discord
 
 # avash.toml에 정의한 targets 사용
 avash set -c avash.toml new-avatar.png

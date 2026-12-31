@@ -1,6 +1,7 @@
 package config
 
 import (
+	"slices"
 	"strings"
 	"testing"
 )
@@ -9,7 +10,7 @@ func TestParseValidConfigAndImplicitEnabledFlags(t *testing.T) {
 	input := `
 timezone = "Asia/Seoul"
 default_avatar = "default.png"
-targets = ["Gravatar", "Bluesky", "Slack"]
+targets = ["Gravatar", "Bluesky", "Slack", "Discord"]
 
 [generate]
 base = "base.png"
@@ -47,8 +48,9 @@ timezone = " UTC "
 	if cfg.DefaultAvatar != "default.png" {
 		t.Errorf("expected default_avatar default.png, got %q", cfg.DefaultAvatar)
 	}
-	if !cfg.HasTargets() || len(cfg.Targets) != 3 || cfg.Targets[0] != TargetGravatar || cfg.Targets[1] != TargetBluesky || cfg.Targets[2] != TargetSlack {
-		t.Errorf("expected normalized targets [gravatar bluesky slack], got defined=%v targets=%v", cfg.HasTargets(), cfg.Targets)
+	wantTargets := []string{TargetGravatar, TargetBluesky, TargetSlack, TargetDiscord}
+	if !cfg.HasTargets() || !slices.Equal(cfg.Targets, wantTargets) {
+		t.Errorf("expected normalized targets %v, got defined=%v targets=%v", wantTargets, cfg.HasTargets(), cfg.Targets)
 	}
 	if cfg.Generate.Base != "base.png" || cfg.Generate.OverlayDir != "./overlays" {
 		t.Errorf("unexpected generate config: %+v", cfg.Generate)
@@ -120,11 +122,11 @@ func TestParseValidationErrors(t *testing.T) {
 		{
 			name: "unknown target",
 			toml: `
-targets = ["discord"]
+targets = ["unknown"]
 [event]
 priority = []
 `,
-			wantSub: `unknown target "discord"`,
+			wantSub: `unknown target "unknown"`,
 		},
 		{
 			name: "duplicate target",

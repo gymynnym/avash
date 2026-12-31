@@ -22,6 +22,6 @@
 
 ## 지원 확장자와 해시 태그
 
-`avash`는 `.png`, `.jpg`, `.jpeg`, `.webp`, `.avif`, `.gif` 순서로 파일을 탐색한다. 이미지를 불러올 때 SHA-256 해시를 계산해 `avash:<event>/<key>:<앞-12자리-해시>` 태그를 생성하며, [`avash run`](../cli/run.ko-KR.md)은 이 태그를 기준으로 중복 업로드를 방지하고 이미지 파일 내용이 바뀐 경우에만 새로 업로드한다.
+`avash`는 `.png`, `.jpg`, `.jpeg`, `.webp`, `.avif`, `.gif` 순서로 파일을 탐색한다. 이미지를 불러올 때 SHA-256 해시를 계산해 `avash:<event>/<key>:<앞-12자리-해시>` 태그를 생성한다. [Gravatar](../providers/gravatar.ko-KR.md)는 이 태그로 중복을 감지한다. 다른 [provider](../providers/_index.ko-KR.md)는 각자의 업로드 규칙을 적용한다.
 
 기본 아바타 한 장과 투명 오버레이로 이 파일들을 자동 생성하려면 [`avash generate`](../cli/generate.ko-KR.md)를 사용한다.

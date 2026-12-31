@@ -7,3 +7,4 @@ Documents supported avatar target providers, required credentials, and duplicate
 - [Gravatar](gravatar.md)
 - [Bluesky](bluesky.md)
 - [Slack](slack.md)
+- [Discord Bot](discord.md)

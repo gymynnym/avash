@@ -7,3 +7,4 @@
 - [Gravatar](gravatar.ko-KR.md)
 - [Bluesky](bluesky.ko-KR.md)
 - [Slack](slack.ko-KR.md)
+- [Discord Bot](discord.ko-KR.md)

@@ -16,10 +16,21 @@ Provide credentials for the [providers](../providers/_index.md) you want to upda
 | `bluesky-app-password` | No | | Bluesky App Password stored in GitHub Secrets (`BLUESKY_APP_PASSWORD`). |
 | `bluesky-service-url` | No | `https://bsky.social` | Optional Bluesky PDS service URL (`BLUESKY_SERVICE_URL`). |
 | `slack-user-token` | No | | Slack User OAuth Token with `users.profile:write` scope stored in GitHub Secrets (`SLACK_USER_TOKEN`). |
+| `discord-bot-token` | No | | [Discord bot token](../providers/discord.md) stored in GitHub Secrets (`DISCORD_BOT_TOKEN`). |
 | `config` | No | `avash.toml` | Path to the TOML configuration file. |
 | `avatar-dir` | No | `./avatars` | Path to the directory containing avatar images. |
 | `targets` | No | `""` | Comma-separated target providers (overrides `targets` in `avash.toml`). |
 | `dry-run` | No | `false` | Set to `"true"` to verify matching without modifying target providers. |
+
+## Discord Bot
+
+To update only the Discord bot, configure the action with these inputs.
+
+```yml
+with:
+  discord-bot-token: ${{ secrets.DISCORD_BOT_TOKEN }}
+  targets: discord
+```
 
 ## Workflow Example
 
@@ -36,13 +47,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-      - uses: gymynnym/avash@v0.2.1
+      - uses: gymynnym/avash@v0.2.2
         with:
           gravatar-access-token: ${{ secrets.GRAVATAR_ACCESS_TOKEN }}
           gravatar-email: ${{ secrets.GRAVATAR_EMAIL }}
           bluesky-identifier: ${{ secrets.BLUESKY_IDENTIFIER }}
           bluesky-app-password: ${{ secrets.BLUESKY_APP_PASSWORD }}
           slack-user-token: ${{ secrets.SLACK_USER_TOKEN }}
+          discord-bot-token: ${{ secrets.DISCORD_BOT_TOKEN }}
           config: avash.toml
           avatar-dir: ./avatars
 ```

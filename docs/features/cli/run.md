@@ -2,11 +2,11 @@
 
 [🇺🇸 English](run.md) / [🇰🇷 &#xD55C;&#xAD6D;&#xC5B4;](run.ko-KR.md)
 
-`avash run` validates credentials and configuration, fetches external event inputs concurrently, selects the highest-priority matching event, and updates resolved target [providers](../providers/_index.md) only when needed.
+`avash run` validates credentials and configuration, fetches external event inputs concurrently, selects the highest-priority matching event, and updates the selected [providers](../providers/_index.md).
 
 ## Required Environment Variables
 
-Required environment variables depend on the selected target providers. See [Providers](../providers/_index.md) for per-provider credentials ([Gravatar](../providers/gravatar.md), [Bluesky](../providers/bluesky.md), [Slack](../providers/slack.md)).
+Required environment variables depend on the selected target providers. See [Providers](../providers/_index.md) for per-provider credentials ([Gravatar](../providers/gravatar.md), [Bluesky](../providers/bluesky.md), [Slack](../providers/slack.md), [Discord Bot](../providers/discord.md)).
 
 ## Flags
 

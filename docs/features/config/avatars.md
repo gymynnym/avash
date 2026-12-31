@@ -22,6 +22,6 @@ Avatar images are resolved from `<avatar-dir>/<event>/<key>.<ext>` where `<avata
 
 ## Supported Extensions and Hashing
 
-`avash` searches extensions in order: `.png`, `.jpg`, `.jpeg`, `.webp`, `.avif`, `.gif`. When an image is loaded, `avash` computes its SHA-256 digest and formats a tag `avash:<event>/<key>:<first-12-hex-chars>` used by [`avash run`](../cli/run.md) to avoid duplicate uploads while still uploading updated image bytes when a file changes.
+`avash` searches extensions in order: `.png`, `.jpg`, `.jpeg`, `.webp`, `.avif`, `.gif`. When an image is loaded, `avash` computes its SHA-256 digest and formats a tag `avash:<event>/<key>:<first-12-hex-chars>`. [Gravatar](../providers/gravatar.md) uses this tag to detect duplicates. Other [providers](../providers/_index.md) follow their own upload rules.
 
 To generate these files automatically from a single base avatar and transparent overlays, use [`avash generate`](../cli/generate.md).
